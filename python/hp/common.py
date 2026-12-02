@@ -3,9 +3,14 @@ from __future__ import annotations
 
 import logging
 import sys
+import warnings
 from pathlib import Path
 
 import yaml
+
+# pandas warns when read_sql receives a raw DBAPI (pyodbc) connection; it works fine here, and
+# anything written to stderr is reported as an error by the SSIS Execute Process task.
+warnings.filterwarnings("ignore", message="pandas only supports SQLAlchemy")
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 

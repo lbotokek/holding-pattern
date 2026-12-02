@@ -183,6 +183,19 @@ BEGIN
     -- leg_of_day is NULL for unknown tails (ROW_NUMBER over the NULL partition is meaningless)
     UPDATE etl.flight_prepared SET leg_of_day = NULL, sched_turn_min = NULL WHERE tail_number = '?';
 
+    -- impossible schedules (corrupt source records): arrival not after departure in UTC,
+    -- or negative scheduled elapsed time -> rejected
+    INSERT etl.etl_error_rows (audit_id, source_table, natural_key, error_column, error_reason, raw_row)
+    SELECT @audit_id, N'stg.bts_flight',
+           CONCAT(CONVERT(char(10), flight_date, 23), N' ', carrier_code, flight_number, N' ', origin_code, N'-', dest_code),
+           N'CRSArrTime/CRSElapsedTime', N'Impossible schedule: arrival not after departure (UTC) or negative elapsed time',
+           CONCAT_WS(N',', sched_dep_utc, sched_arr_utc, sched_elapsed_min)
+    FROM etl.flight_prepared
+    WHERE sched_arr_utc <= sched_dep_utc OR sched_elapsed_min <= 0;
+    SET @rejected += @@ROWCOUNT;
+    DELETE etl.flight_prepared WHERE sched_arr_utc <= sched_dep_utc OR sched_elapsed_min <= 0;
+    SET @prepared = (SELECT COUNT(*) FROM etl.flight_prepared);
+
     IF @audit_id IS NOT NULL
         EXEC etl.usp_audit_end @audit_id, 'SUCCESS', @read, @prepared, NULL, @rejected, N'flights prepared';
 END;

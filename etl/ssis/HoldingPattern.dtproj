@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0">
   <ProductVersion>16.0.1000.6</ProductVersion>
   <SchemaVersion>9.0.1.0</SchemaVersion>
@@ -9,6 +9,7 @@
   <DataSources />
   <DataSourceViews />
   <DeploymentModel>Package</DeploymentModel>
+  <DeploymentModelSpecificContent>
   <DTSPackages>
     <DtsPackage FormatVersion="3">
       <Name>00_Master.dtsx</Name>
@@ -41,6 +42,7 @@
       <References />
     </DtsPackage>
   </DTSPackages>
+  </DeploymentModelSpecificContent>
   <ConfigurationManager>
     <Configurations>
       <Configuration>

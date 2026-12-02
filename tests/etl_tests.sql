@@ -51,14 +51,14 @@ INSERT @r SELECT 'R7', 'Reconciliation', N'every hub departure has an ML score',
 FROM (SELECT COUNT_BIG(*) n FROM mart.mart.ml_predictions) a,
      (SELECT COUNT_BIG(*) n FROM dw.fact_flight f JOIN dw.dim_airport ap ON ap.airport_key = f.origin_airport_key WHERE ap.is_hub30 = 1) b;
 
-INSERT @r SELECT 'R8', 'Reconciliation', N'METAR: every staged observation is either in dim_weather or rejected',
-    CASE WHEN x.obs_hours <= x.dim_real AND x.rejected = 0 THEN 'PASS' ELSE 'WARN' END,
-    CONCAT(x.obs_hours, N' observed hours, ', x.dim_real, N' real + ', x.filled, N' filled hours'),
-    N'observed hours kept', N'several reports per hour collapse to one hourly row'
-FROM (SELECT (SELECT COUNT(*) FROM (SELECT DISTINCT station, LEFT(valid, 13) h FROM stage.stg.metar) z) obs_hours,
-             (SELECT COUNT(*) FROM dw.dim_weather WHERE weather_key > 0 AND is_filled = 0) dim_real,
-             (SELECT COUNT(*) FROM dw.dim_weather WHERE is_filled = 1) filled,
-             (SELECT COUNT(*) FROM etl.etl_error_rows WHERE source_table = N'stg.metar') rejected) x;
+INSERT @r SELECT 'R8', 'Reconciliation', N'METAR hourly grid: station-hours present (gaps > 3 h are not filled), filled hours',
+    CASE WHEN (x.grid - x.dim_rows) * 100.0 / x.grid <= 0.1 AND x.filled * 100.0 / x.dim_rows <= 1 THEN 'PASS' ELSE 'FAIL' END,
+    CONCAT(x.dim_rows, N' of ', x.grid, N' station-hours; ', x.filled, N' forward-filled'),
+    N'missing <= 0.1%, filled <= 1%', N'missing hours = METAR outages longer than 3 h'
+FROM (SELECT (SELECT COUNT(*) FROM dw.dim_weather WHERE weather_key > 0) dim_rows,
+             (SELECT COUNT(*) FROM dw.dim_weather WHERE weather_key > 0 AND is_filled = 1) filled,
+             (SELECT COUNT(DISTINCT airport_code) * (DATEDIFF(hour, MIN(obs_hour_utc), MAX(obs_hour_utc)) + 1)
+                FROM dw.dim_weather WHERE weather_key > 0) grid) x;
 
 ------------------------------------------------------------------ 2. keys / orphans
 INSERT @r SELECT 'K1', 'Missing keys', N'fact rows with unknown carrier / origin / destination',
@@ -116,10 +116,15 @@ INSERT @r SELECT 'T3', 'Impossible times', N'air time longer than actual elapsed
     CASE WHEN n = 0 THEN 'PASS' ELSE 'WARN' END, CAST(n AS nvarchar(20)), N'0', N''
 FROM (SELECT COUNT(*) n FROM dw.fact_flight WHERE air_time_min > actual_elapsed_min) x;
 
-INSERT @r SELECT 'T4', 'Impossible times', N'negative taxi / air time, or turn time < 0 for the same aircraft',
-    CASE WHEN n = 0 THEN 'PASS' ELSE 'WARN' END, CAST(n AS nvarchar(20)), N'0',
-    N'turn time < 0 = overlapping schedules of one tail number (data issue)'
-FROM (SELECT COUNT(*) n FROM dw.fact_flight WHERE taxi_out_min < 0 OR taxi_in_min < 0 OR air_time_min <= 0 OR sched_turn_min < 0) x;
+INSERT @r SELECT 'T4', 'Impossible times', N'negative taxi time or air time',
+    CASE WHEN n = 0 THEN 'PASS' ELSE 'FAIL' END, CAST(n AS nvarchar(20)), N'0', N''
+FROM (SELECT COUNT(*) n FROM dw.fact_flight WHERE taxi_out_min < 0 OR taxi_in_min < 0 OR air_time_min <= 0) x;
+
+INSERT @r SELECT 'T5', 'Impossible times', N'next leg scheduled before the previous leg of the same tail arrives',
+    CASE WHEN pct < 3 THEN 'WARN' ELSE 'FAIL' END, CONCAT(n, N' (', FORMAT(pct, 'N2'), N'%)'), N'< 3% (WARN)',
+    N'real aircraft swaps: BTS reports the tail that actually flew, the schedule was planned for another aircraft'
+FROM (SELECT SUM(CASE WHEN sched_turn_min < 0 THEN 1 ELSE 0 END) n,
+             100.0 * SUM(CASE WHEN sched_turn_min < 0 THEN 1 ELSE 0 END) / COUNT(*) pct FROM dw.fact_flight) x;
 
 INSERT @r SELECT 'V1', 'Consistency', N'delayed flag consistent with arrival delay >= 15 min',
     CASE WHEN n = 0 THEN 'PASS' ELSE 'FAIL' END, CAST(n AS nvarchar(20)), N'0', N''

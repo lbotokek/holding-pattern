@@ -360,6 +360,19 @@ BEGIN
     DECLARE @rejected int = @@ROWCOUNT;
     DELETE #obs WHERE obs_utc IS NULL OR tmpf NOT BETWEEN -80 AND 130;
 
+    -- implausible single values (sensor / encoding errors): logged, value set to NULL, row kept
+    INSERT etl.etl_error_rows (audit_id, source_table, natural_key, error_column, error_reason, raw_row)
+    SELECT @audit_id, N'stg.metar', airport_code + N' ' + raw_valid,
+           CASE WHEN sknt > 120 THEN N'sknt' WHEN gust > 150 THEN N'gust' ELSE N'vsby' END,
+           N'Implausible value set to NULL (wind > 120 kt, gust > 150 kt or visibility < 0)',
+           LEFT(CONCAT_WS(N',', airport_code, raw_valid, sknt, gust, vsby), 2000)
+    FROM #obs WHERE sknt > 120 OR gust > 150 OR vsby < 0;
+    SET @rejected += @@ROWCOUNT;
+    UPDATE #obs SET sknt = CASE WHEN sknt > 120 THEN NULL ELSE sknt END,
+                    gust = CASE WHEN gust > 150 THEN NULL ELSE gust END,
+                    vsby = CASE WHEN vsby < 0 THEN NULL ELSE vsby END
+    WHERE sknt > 120 OR gust > 150 OR vsby < 0;
+
     -- 2-5. convert, derive, assign to the nearest hour, keep the report closest to the hour
     ;WITH conv AS (
         SELECT airport_code, obs_utc,
@@ -456,7 +469,13 @@ BEGIN
     MERGE dw.dim_weather AS t
     USING src AS s ON t.airport_code = s.airport_code AND t.obs_hour_utc = s.obs_hour_utc
     WHEN MATCHED AND (ISNULL(t.source_obs_utc, '1900-01-01') <> ISNULL(s.source_obs_utc, '1900-01-01')
-                      OR t.flight_category <> s.flight_category) THEN UPDATE SET
+                      OR t.flight_category <> s.flight_category
+                      OR ISNULL(t.wind_speed_kt, -1) <> ISNULL(s.wind_speed_kt, -1)
+                      OR ISNULL(t.wind_gust_kt, -1) <> ISNULL(s.wind_gust_kt, -1)
+                      OR ISNULL(t.visibility_mi, -1) <> ISNULL(s.visibility_mi, -1)
+                      OR ISNULL(t.temperature_c, -999) <> ISNULL(s.temperature_c, -999)
+                      OR ISNULL(t.ceiling_ft, -1) <> ISNULL(s.ceiling_ft, -1)
+                      OR ISNULL(t.wx_codes, '') <> ISNULL(s.wx_codes, '')) THEN UPDATE SET
         temperature_c = s.temperature_c, dewpoint_c = s.dewpoint_c, humidity_pct = s.humidity_pct,
         wind_dir_deg = s.wind_dir_deg, wind_speed_kt = s.wind_speed_kt, wind_speed_kmh = s.wind_speed_kmh,
         wind_gust_kt = s.wind_gust_kt, visibility_mi = s.visibility_mi, visibility_km = s.visibility_km,

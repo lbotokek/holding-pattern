@@ -39,7 +39,9 @@ log = get_logger("train")
 
 CATEGORICAL = ["carrier_code", "carrier_group", "origin", "dest", "manufacturer_group"]
 NUMERIC = [
-    "day_of_week", "day_of_month", "is_weekend", "is_holiday", "days_to_nearest_holiday",
+    # day_of_month / days_to_nearest_holiday deliberately excluded: with 2 training months they only memorise
+    # the dates of the January storms and do not generalise to future dates.
+    "day_of_week", "is_weekend", "is_holiday",
     "dep_hour", "arr_hour", "sched_elapsed_min", "distance_mi", "leg_of_day", "sched_turn_min",
     "aircraft_age", "num_seats", "origin_hour_departures", "origin_day_departures", "dest_hour_arrivals",
     "dep_visibility_mi", "dep_ceiling_ft", "dep_wind_kt", "dep_gust_kt", "dep_temp_c", "dep_precip_mm",

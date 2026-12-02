@@ -3,7 +3,6 @@ Exit code 1 if any check FAILS (WARN is accepted and explained)."""
 from __future__ import annotations
 
 import json
-import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path

@@ -107,6 +107,8 @@ last 10 days for early stopping and threshold choice), **March 2024 held out as 
 | Historical delay rate by route × departure hour (baseline) | 0.636 | 0.393 | 0.166 |
 | Logistic regression (11 features) | 0.660 | 0.419 | 0.164 |
 
+![Calibration on the test month](ml/calibration.png){width=36%} ![Feature importance (share of gain)](ml/feature_importance.png){width=46%}
+
 ML_DETAILS_PLACEHOLDER
 
 **Anomaly detection** (comparable to fraud detection): for every hub and day, the delay rate, cancellation
