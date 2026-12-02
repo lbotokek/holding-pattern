@@ -1,0 +1,41 @@
+table 'Model Metrics'
+
+	/// Value of a test-set metric (use with model_name and metric).
+	measure 'Metric Value' = MAX ( 'Model Metrics'[metric_value] )
+		formatString: 0.000
+		displayFolder: Model
+
+	/// ROC AUC of the LightGBM model on the held-out month.
+	measure 'AUC LightGBM' = CALCULATE ( MAX ( 'Model Metrics'[metric_value] ), 'Model Metrics'[model_name] = "LightGBM", 'Model Metrics'[metric] = "auc" )
+		formatString: 0.000
+		displayFolder: Model
+
+	/// ROC AUC of the historical-rate baseline on the held-out month.
+	measure 'AUC Baseline' = CALCULATE ( MAX ( 'Model Metrics'[metric_value] ), 'Model Metrics'[model_name] = "Historical rate (route x hour)", 'Model Metrics'[metric] = "auc" )
+		formatString: 0.000
+		displayFolder: Model
+
+	column model_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: model_name
+
+	column metric
+		dataType: string
+		summarizeBy: none
+		sourceColumn: metric
+
+	column metric_value
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: metric_value
+
+	partition 'Model Metrics' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="rpt",Item="ml_model_metrics"]}[Data]
+				in
+				    Data
+

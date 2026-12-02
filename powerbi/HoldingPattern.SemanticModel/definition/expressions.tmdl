@@ -1,0 +1,4 @@
+expression SqlServer = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression SqlDatabase = "mart" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+

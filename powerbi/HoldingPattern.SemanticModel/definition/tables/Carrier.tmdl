@@ -1,0 +1,38 @@
+table Carrier
+
+	column carrier_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: carrier_key
+
+	column carrier_code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: carrier_code
+
+	column carrier_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: carrier_name
+
+	column carrier_label
+		dataType: string
+		summarizeBy: none
+		sourceColumn: carrier_label
+
+	column carrier_group
+		dataType: string
+		summarizeBy: none
+		sourceColumn: carrier_group
+
+	partition Carrier = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="rpt",Item="dim_carrier"]}[Data]
+				in
+				    Data
+

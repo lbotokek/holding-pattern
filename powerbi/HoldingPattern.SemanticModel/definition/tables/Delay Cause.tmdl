@@ -1,0 +1,38 @@
+table 'Delay Cause'
+
+	column delay_cause_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: delay_cause_key
+
+	column cause_code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: cause_code
+
+	column cause_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: cause_name
+
+	column flight_status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: flight_status
+
+	column responsibility
+		dataType: string
+		summarizeBy: none
+		sourceColumn: responsibility
+
+	partition 'Delay Cause' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="rpt",Item="dim_delay_cause"]}[Data]
+				in
+				    Data
+

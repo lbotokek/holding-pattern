@@ -1,0 +1,125 @@
+table Date
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column full_date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: full_date
+
+	column year
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column quarter_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: quarter_name
+
+	column month
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: month
+
+	column month_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month
+
+	column month_short
+		dataType: string
+		summarizeBy: none
+		sourceColumn: month_short
+		sortByColumn: month
+
+	column year_month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column day_of_month
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: day_of_month
+
+	column day_of_week
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: day_of_week
+
+	column day_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: day_name
+		sortByColumn: day_of_week
+
+	column day_short
+		dataType: string
+		summarizeBy: none
+		sourceColumn: day_short
+		sortByColumn: day_of_week
+
+	column week_of_year
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: week_of_year
+
+	column day_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: day_type
+
+	column holiday_flag
+		dataType: string
+		summarizeBy: none
+		sourceColumn: holiday_flag
+
+	column holiday_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: holiday_name
+
+	hierarchy Calendar
+
+		level Year
+			column: year
+
+		level Quarter
+			column: quarter_name
+
+		level Month
+			column: month_name
+
+		level Day
+			column: full_date
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="rpt",Item="dim_date"]}[Data]
+				in
+				    Data
+

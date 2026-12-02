@@ -1,0 +1,437 @@
+table Flights
+
+	/// Number of scheduled flights.
+	measure Flights = COUNTROWS ( Flights )
+		formatString: #,0
+		displayFolder: 1 Volume
+
+	/// Flights that were neither cancelled nor diverted.
+	measure 'Operated Flights' = CALCULATE ( [Flights], Flights[is_operated] = 1 )
+		formatString: #,0
+		displayFolder: 1 Volume
+
+	/// Operated flights arriving 15 minutes late or more.
+	measure 'Delayed Flights' = SUM ( Flights[is_delayed15] )
+		formatString: #,0
+		displayFolder: 1 Volume
+
+	/// Cancelled flights.
+	measure 'Cancelled Flights' = SUM ( Flights[is_cancelled] )
+		formatString: #,0
+		displayFolder: 1 Volume
+
+	/// Share of operated flights arriving less than 15 minutes late.
+	measure 'On-time %' = DIVIDE ( [Operated Flights] - [Delayed Flights], [Operated Flights] )
+		formatString: 0.0%
+		displayFolder: 2 Punctuality
+
+	/// Share of operated flights arriving 15+ minutes late.
+	measure 'Delay Rate %' = DIVIDE ( [Delayed Flights], [Operated Flights] )
+		formatString: 0.0%
+		displayFolder: 2 Punctuality
+
+	/// Share of operated flights departing 15+ minutes late.
+	measure 'Departure Delay Rate %' = DIVIDE ( SUM ( Flights[is_dep_delayed15] ), [Operated Flights] )
+		formatString: 0.0%
+		displayFolder: 2 Punctuality
+
+	/// Cancelled flights / scheduled flights.
+	measure 'Cancellation Rate %' = DIVIDE ( [Cancelled Flights], [Flights] )
+		formatString: 0.00%
+		displayFolder: 2 Punctuality
+
+	/// Diverted flights / scheduled flights.
+	measure 'Diversion Rate %' = DIVIDE ( SUM ( Flights[is_diverted] ), [Flights] )
+		formatString: 0.00%
+		displayFolder: 2 Punctuality
+
+	/// Average arrival delay of operated flights (early arrivals count as negative).
+	measure 'Avg Arrival Delay (min)' = AVERAGE ( Flights[arr_delay_min] )
+		formatString: #,0.0
+		displayFolder: 2 Punctuality
+
+	/// Average departure delay of operated flights.
+	measure 'Avg Departure Delay (min)' = AVERAGE ( Flights[dep_delay_min] )
+		formatString: #,0.0
+		displayFolder: 2 Punctuality
+
+	/// Average arrival delay of the delayed flights only (severity of delays).
+	measure 'Avg Delay When Delayed (min)' = CALCULATE ( AVERAGE ( Flights[arr_delay_min] ), Flights[is_delayed15] = 1 )
+		formatString: #,0.0
+		displayFolder: 2 Punctuality
+
+	/// Delay rate of the current selection minus the delay rate of the whole network, in percentage points.
+	measure 'Delay Rate vs Network (pp)' = 100 * ( [Delay Rate %] - CALCULATE ( [Delay Rate %], REMOVEFILTERS ( 'Origin Airport' ), REMOVEFILTERS ( Carrier ) ) )
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 2 Punctuality
+
+	/// Rank of the carrier by on-time %, 1 = most punctual.
+	measure 'Carrier Rank (On-time)' = IF ( HASONEVALUE ( Carrier[carrier_label] ), RANKX ( ALL ( Carrier[carrier_label] ), [On-time %], , DESC ) )
+		formatString: 0
+		displayFolder: 2 Punctuality
+
+	/// Departure hour with the lowest delay rate in the current selection (hours with at least 100 operated flights).
+	measure 'Best Departure Hour' =
+			VAR t = ADDCOLUMNS ( VALUES ( 'Time'[hour_label] ), "@rate", [Delay Rate %], "@n", [Operated Flights] )
+			RETURN MAXX ( TOPN ( 1, FILTER ( t, [@n] >= 100 ), [@rate], ASC ), 'Time'[hour_label] )
+		displayFolder: 2 Punctuality
+
+	/// Departure hour with the highest delay rate in the current selection (hours with at least 100 operated flights).
+	measure 'Worst Departure Hour' =
+			VAR t = ADDCOLUMNS ( VALUES ( 'Time'[hour_label] ), "@rate", [Delay Rate %], "@n", [Operated Flights] )
+			RETURN MAXX ( TOPN ( 1, FILTER ( t, [@n] >= 100 ), [@rate], DESC ), 'Time'[hour_label] )
+		displayFolder: 2 Punctuality
+
+	/// Dynamic title: scope of the current filters.
+	measure 'Selection Title' =
+			VAR c = IF ( ISFILTERED ( Carrier[carrier_label] ), SELECTEDVALUE ( Carrier[carrier_label], "several carriers" ), "all carriers" )
+			VAR a = IF ( ISFILTERED ( 'Origin Airport'[origin_label] ), SELECTEDVALUE ( 'Origin Airport'[origin_label], "several airports" ), "all airports" )
+			RETURN "Flights from " & a & ", " & c & " - " & FORMAT ( [Flights], "#,0" ) & " flights"
+		displayFolder: 6 Titles
+
+	/// Delay minutes attributed to a cause by the carriers (delayed flights only).
+	measure 'Total Delay Minutes' =
+			SUM ( Flights[carrier_delay_min] ) + SUM ( Flights[weather_delay_min] ) + SUM ( Flights[nas_delay_min] )
+			    + SUM ( Flights[security_delay_min] ) + SUM ( Flights[late_aircraft_delay_min] )
+		formatString: #,0
+		displayFolder: 3 Causes
+
+	/// Share of delay minutes caused by the airline (crew, maintenance, cleaning, fuelling...).
+	measure 'Carrier Delay %' = DIVIDE ( SUM ( Flights[carrier_delay_min] ), [Total Delay Minutes] )
+		formatString: 0.0%
+		displayFolder: 3 Causes
+
+	/// Share of delay minutes caused by extreme weather.
+	measure 'Weather Delay %' = DIVIDE ( SUM ( Flights[weather_delay_min] ), [Total Delay Minutes] )
+		formatString: 0.0%
+		displayFolder: 3 Causes
+
+	/// Share of delay minutes caused by the National Aviation System (air traffic control, non-extreme weather, volume).
+	measure 'NAS Delay %' = DIVIDE ( SUM ( Flights[nas_delay_min] ), [Total Delay Minutes] )
+		formatString: 0.0%
+		displayFolder: 3 Causes
+
+	/// Share of delay minutes caused by security.
+	measure 'Security Delay %' = DIVIDE ( SUM ( Flights[security_delay_min] ), [Total Delay Minutes] )
+		formatString: 0.0%
+		displayFolder: 3 Causes
+
+	/// Share of delay minutes propagated from a previous late flight of the same aircraft.
+	measure 'Late Aircraft Delay %' = DIVIDE ( SUM ( Flights[late_aircraft_delay_min] ), [Total Delay Minutes] )
+		formatString: 0.0%
+		displayFolder: 3 Causes
+
+	/// Use with 'Delay Cause'[cause_name] on the legend: minutes of the selected cause (dominant cause per flight).
+	measure 'Delay Minutes' = SUM ( Flights[arr_delay_min] )
+		formatString: #,0
+		displayFolder: 3 Causes
+
+	/// Average scheduled ground time between two legs of the same aircraft.
+	measure 'Avg Scheduled Turn (min)' = AVERAGE ( Flights[sched_turn_min] )
+		formatString: #,0
+		displayFolder: 4 Network
+
+	/// Share of delayed flights whose dominant cause is a late-arriving aircraft (delay propagation).
+	measure 'Late Aircraft Share of Delayed Flights' = DIVIDE ( CALCULATE ( [Delayed Flights], 'Delay Cause'[cause_code] = "LATE_AIRCRAFT" ), [Delayed Flights] )
+		formatString: 0.0%
+		displayFolder: 4 Network
+
+	/// Average predicted probability of a 15+ minute arrival delay (LightGBM).
+	measure 'Avg Delay Probability' = AVERAGE ( Flights[delay_probability] )
+		formatString: 0.0%
+		displayFolder: 5 Prediction
+
+	/// Historical delay rate of the route x departure hour (baseline model).
+	measure 'Avg Baseline Probability' = AVERAGE ( Flights[baseline_probability] )
+		formatString: 0.0%
+		displayFolder: 5 Prediction
+
+	/// Flights with a model score (departures from the 30 hub airports).
+	measure 'Scored Flights' = CALCULATE ( [Flights], NOT ISBLANK ( Flights[delay_probability] ) )
+		formatString: #,0
+		displayFolder: 5 Prediction
+
+	/// Observed delay rate of the scored, operated flights (compare with Avg Delay Probability).
+	measure 'Actual Delay Rate (scored)' = CALCULATE ( [Delay Rate %], NOT ISBLANK ( Flights[delay_probability] ) )
+		formatString: 0.0%
+		displayFolder: 5 Prediction
+
+	/// Flights with a predicted delay probability of 40% or more.
+	measure 'High-risk Flights' = CALCULATE ( [Flights], Flights[risk_band] IN { "High", "Very high" } )
+		formatString: #,0
+		displayFolder: 5 Prediction
+
+	/// Observed delay rate of the flights flagged High / Very high risk (hit rate of the model).
+	measure 'Delay Rate of High-risk Flights' = CALCULATE ( [Delay Rate %], Flights[risk_band] IN { "High", "Very high" } )
+		formatString: 0.0%
+		displayFolder: 5 Prediction
+
+	/// Among operated flights predicted delayed, share actually delayed.
+	measure 'Model Precision' =
+			DIVIDE (
+			    CALCULATE ( [Flights], Flights[predicted_delayed] = 1, Flights[is_delayed15] = 1, Flights[is_operated] = 1 ),
+			    CALCULATE ( [Flights], Flights[predicted_delayed] = 1, Flights[is_operated] = 1 )
+			)
+		formatString: 0.0%
+		displayFolder: 5 Prediction
+
+	/// Among delayed scored flights, share the model predicted as delayed.
+	measure 'Model Recall' =
+			DIVIDE (
+			    CALCULATE ( [Flights], Flights[predicted_delayed] = 1, Flights[is_delayed15] = 1, Flights[is_operated] = 1 ),
+			    CALCULATE ( [Flights], Flights[is_delayed15] = 1, NOT ISBLANK ( Flights[delay_probability] ) )
+			)
+		formatString: 0.0%
+		displayFolder: 5 Prediction
+
+	column flight_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: flight_key
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column sched_dep_time_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: sched_dep_time_key
+
+	column carrier_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: carrier_key
+
+	column origin_airport_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: origin_airport_key
+
+	column dest_airport_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dest_airport_key
+
+	column aircraft_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: aircraft_key
+
+	column dep_weather_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dep_weather_key
+
+	column arr_weather_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: arr_weather_key
+
+	column delay_cause_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: delay_cause_key
+
+	column flight_number
+		dataType: string
+		summarizeBy: none
+		sourceColumn: flight_number
+
+	column tail_number
+		dataType: string
+		summarizeBy: none
+		sourceColumn: tail_number
+
+	column sched_dep_local
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		summarizeBy: none
+		sourceColumn: sched_dep_local
+
+	column sched_dep_utc
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd hh:nn
+		summarizeBy: none
+		sourceColumn: sched_dep_utc
+
+	column dep_hour
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dep_hour
+
+	column dep_delay_min
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: dep_delay_min
+
+	column arr_delay_min
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: arr_delay_min
+
+	column taxi_out_min
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: taxi_out_min
+
+	column distance_mi
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: distance_mi
+
+	column carrier_delay_min
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: carrier_delay_min
+
+	column weather_delay_min
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: weather_delay_min
+
+	column nas_delay_min
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: nas_delay_min
+
+	column security_delay_min
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: security_delay_min
+
+	column late_aircraft_delay_min
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: late_aircraft_delay_min
+
+	column is_delayed15
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: is_delayed15
+
+	column is_dep_delayed15
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: is_dep_delayed15
+
+	column is_cancelled
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: is_cancelled
+
+	column is_diverted
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: is_diverted
+
+	column is_operated
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: is_operated
+
+	column leg_of_day
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: leg_of_day
+
+	column sched_turn_min
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: sched_turn_min
+
+	column delay_probability
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: average
+		sourceColumn: delay_probability
+
+	column baseline_probability
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: average
+		sourceColumn: baseline_probability
+
+	column predicted_delayed
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: predicted_delayed
+
+	column risk_band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: risk_band
+		sortByColumn: risk_band_order
+
+	column risk_band_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: risk_band_order
+
+	column top_factor
+		dataType: string
+		summarizeBy: none
+		sourceColumn: top_factor
+
+	column ml_dataset
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ml_dataset
+
+	partition Flights = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="rpt",Item="fact_flight"]}[Data]
+				in
+				    Data
+

@@ -1,0 +1,70 @@
+table 'Origin Airport'
+
+	column origin_airport_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: origin_airport_key
+
+	column origin_code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: origin_code
+
+	column origin_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: origin_name
+
+	column origin_city
+		dataType: string
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: origin_city
+
+	column origin_state
+		dataType: string
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: origin_state
+
+	column origin_latitude
+		dataType: double
+		dataCategory: Latitude
+		summarizeBy: sum
+		sourceColumn: origin_latitude
+
+	column origin_longitude
+		dataType: double
+		dataCategory: Longitude
+		summarizeBy: sum
+		sourceColumn: origin_longitude
+
+	column origin_airport_class
+		dataType: string
+		summarizeBy: none
+		sourceColumn: origin_airport_class
+
+	column origin_label
+		dataType: string
+		summarizeBy: none
+		sourceColumn: origin_label
+
+	hierarchy 'Origin Geography'
+
+		level State
+			column: origin_state
+
+		level Airport
+			column: origin_label
+
+	partition 'Origin Airport' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="rpt",Item="dim_origin_airport"]}[Data]
+				in
+				    Data
+

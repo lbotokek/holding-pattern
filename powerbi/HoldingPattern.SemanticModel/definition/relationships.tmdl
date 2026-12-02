@@ -1,0 +1,48 @@
+relationship Flights_date_key__Date
+	fromColumn: Flights.date_key
+	toColumn: Date.date_key
+
+relationship Flights_sched_dep_time_key__Time
+	fromColumn: Flights.sched_dep_time_key
+	toColumn: Time.time_key
+
+relationship Flights_carrier_key__Carrier
+	fromColumn: Flights.carrier_key
+	toColumn: Carrier.carrier_key
+
+relationship 'Flights_origin_airport_key__Origin Airport'
+	fromColumn: Flights.origin_airport_key
+	toColumn: 'Origin Airport'.origin_airport_key
+
+relationship 'Flights_dest_airport_key__Destination Airport'
+	fromColumn: Flights.dest_airport_key
+	toColumn: 'Destination Airport'.dest_airport_key
+
+relationship Flights_aircraft_key__Aircraft
+	fromColumn: Flights.aircraft_key
+	toColumn: Aircraft.aircraft_key
+
+relationship 'Flights_dep_weather_key__Departure Weather'
+	fromColumn: Flights.dep_weather_key
+	toColumn: 'Departure Weather'.dep_weather_key
+
+relationship 'Flights_delay_cause_key__Delay Cause'
+	fromColumn: Flights.delay_cause_key
+	toColumn: 'Delay Cause'.delay_cause_key
+
+relationship 'Daily Airport_date_key__Date'
+	fromColumn: 'Daily Airport'.date_key
+	toColumn: Date.date_key
+
+relationship 'Daily Airport_airport_key__Origin Airport'
+	fromColumn: 'Daily Airport'.airport_key
+	toColumn: 'Origin Airport'.origin_airport_key
+
+relationship Anomalies_date_key__Date
+	fromColumn: Anomalies.date_key
+	toColumn: Date.date_key
+
+relationship 'Anomalies_origin_airport_key__Origin Airport'
+	fromColumn: Anomalies.origin_airport_key
+	toColumn: 'Origin Airport'.origin_airport_key
+

@@ -1,0 +1,84 @@
+table Aircraft
+
+	column aircraft_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: aircraft_key
+
+	column tail_number
+		dataType: string
+		summarizeBy: none
+		sourceColumn: tail_number
+
+	column manufacturer
+		dataType: string
+		summarizeBy: none
+		sourceColumn: manufacturer
+
+	column manufacturer_group
+		dataType: string
+		summarizeBy: none
+		sourceColumn: manufacturer_group
+
+	column model
+		dataType: string
+		summarizeBy: none
+		sourceColumn: model
+
+	column engine_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: engine_type
+
+	column num_seats
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: num_seats
+
+	column size_class
+		dataType: string
+		summarizeBy: none
+		sourceColumn: size_class
+
+	column year_built
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: year_built
+
+	column age_years
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: age_years
+
+	column age_group
+		dataType: string
+		summarizeBy: none
+		sourceColumn: age_group
+		sortByColumn: age_group_order
+
+	column age_group_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: age_group_order
+
+	column registry_status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: registry_status
+
+	partition Aircraft = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="rpt",Item="dim_aircraft"]}[Data]
+				in
+				    Data
+

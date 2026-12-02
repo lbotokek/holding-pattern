@@ -1,0 +1,37 @@
+table 'Feature Importance'
+
+	/// Share of total LightGBM gain (%).
+	measure 'Importance %' = SUM ( 'Feature Importance'[importance_pct] )
+		formatString: 0.0
+		displayFolder: Model
+
+	column feature
+		dataType: string
+		summarizeBy: none
+		sourceColumn: feature
+
+	column feature_group
+		dataType: string
+		summarizeBy: none
+		sourceColumn: feature_group
+
+	column importance_pct
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: importance_pct
+
+	column importance_rank
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: importance_rank
+
+	partition 'Feature Importance' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="rpt",Item="ml_feature_importance"]}[Data]
+				in
+				    Data
+

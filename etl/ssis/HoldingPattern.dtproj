@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0">
+  <ProductVersion>16.0.1000.6</ProductVersion>
+  <SchemaVersion>9.0.1.0</SchemaVersion>
+  <Database>
+    <Name>HoldingPattern.database</Name>
+    <FullPath>HoldingPattern.database</FullPath>
+  </Database>
+  <DataSources />
+  <DataSourceViews />
+  <DeploymentModel>Package</DeploymentModel>
+  <DTSPackages>
+    <DtsPackage FormatVersion="3">
+      <Name>00_Master.dtsx</Name>
+      <FullPath>00_Master.dtsx</FullPath>
+      <References />
+    </DtsPackage>
+    <DtsPackage FormatVersion="3">
+      <Name>01_Flight_Ingestion.dtsx</Name>
+      <FullPath>01_Flight_Ingestion.dtsx</FullPath>
+      <References />
+    </DtsPackage>
+    <DtsPackage FormatVersion="3">
+      <Name>02_Weather_Ingestion.dtsx</Name>
+      <FullPath>02_Weather_Ingestion.dtsx</FullPath>
+      <References />
+    </DtsPackage>
+    <DtsPackage FormatVersion="3">
+      <Name>03_Reference_Dimensions.dtsx</Name>
+      <FullPath>03_Reference_Dimensions.dtsx</FullPath>
+      <References />
+    </DtsPackage>
+    <DtsPackage FormatVersion="3">
+      <Name>04_Fact_Load.dtsx</Name>
+      <FullPath>04_Fact_Load.dtsx</FullPath>
+      <References />
+    </DtsPackage>
+    <DtsPackage FormatVersion="3">
+      <Name>05_Aggregation_ML.dtsx</Name>
+      <FullPath>05_Aggregation_ML.dtsx</FullPath>
+      <References />
+    </DtsPackage>
+  </DTSPackages>
+  <ConfigurationManager>
+    <Configurations>
+      <Configuration>
+        <Name>Development</Name>
+        <Options>
+          <OutputPath>bin</OutputPath>
+          <ConnectionMappings />
+          <ConnectionProviderMappings />
+          <ConnectionSecurityMappings />
+          <DatabaseStorageLocations />
+          <TargetServerVersion>SQLServer2022</TargetServerVersion>
+          <ParameterConfigurationValues />
+        </Options>
+      </Configuration>
+    </Configurations>
+  </ConfigurationManager>
+</Project>

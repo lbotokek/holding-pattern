@@ -1,0 +1,325 @@
+-- Holding Pattern - DAX measures.
+-- Each block: header lines (measure / table / folder / format / description) + DAX expression.
+-- scripts\build_powerbi.ps1 reads this file and adds every measure to the semantic model,
+-- so this file is the single source of truth (it can also be pasted by hand into Power BI).
+-- Definitions: "operated" = not cancelled and not diverted; "delayed" = arrival delay >= 15 min
+-- (BTS ArrDel15); on-time % is computed on operated flights (BTS convention).
+
+-- measure: Flights
+-- table: Flights
+-- folder: 1 Volume
+-- format: #,0
+-- description: Number of scheduled flights.
+COUNTROWS ( Flights )
+
+-- measure: Operated Flights
+-- table: Flights
+-- folder: 1 Volume
+-- format: #,0
+-- description: Flights that were neither cancelled nor diverted.
+CALCULATE ( [Flights], Flights[is_operated] = 1 )
+
+-- measure: Delayed Flights
+-- table: Flights
+-- folder: 1 Volume
+-- format: #,0
+-- description: Operated flights arriving 15 minutes late or more.
+SUM ( Flights[is_delayed15] )
+
+-- measure: Cancelled Flights
+-- table: Flights
+-- folder: 1 Volume
+-- format: #,0
+-- description: Cancelled flights.
+SUM ( Flights[is_cancelled] )
+
+-- measure: On-time %
+-- table: Flights
+-- folder: 2 Punctuality
+-- format: 0.0%
+-- description: Share of operated flights arriving less than 15 minutes late.
+DIVIDE ( [Operated Flights] - [Delayed Flights], [Operated Flights] )
+
+-- measure: Delay Rate %
+-- table: Flights
+-- folder: 2 Punctuality
+-- format: 0.0%
+-- description: Share of operated flights arriving 15+ minutes late.
+DIVIDE ( [Delayed Flights], [Operated Flights] )
+
+-- measure: Departure Delay Rate %
+-- table: Flights
+-- folder: 2 Punctuality
+-- format: 0.0%
+-- description: Share of operated flights departing 15+ minutes late.
+DIVIDE ( SUM ( Flights[is_dep_delayed15] ), [Operated Flights] )
+
+-- measure: Cancellation Rate %
+-- table: Flights
+-- folder: 2 Punctuality
+-- format: 0.00%
+-- description: Cancelled flights / scheduled flights.
+DIVIDE ( [Cancelled Flights], [Flights] )
+
+-- measure: Diversion Rate %
+-- table: Flights
+-- folder: 2 Punctuality
+-- format: 0.00%
+-- description: Diverted flights / scheduled flights.
+DIVIDE ( SUM ( Flights[is_diverted] ), [Flights] )
+
+-- measure: Avg Arrival Delay (min)
+-- table: Flights
+-- folder: 2 Punctuality
+-- format: #,0.0
+-- description: Average arrival delay of operated flights (early arrivals count as negative).
+AVERAGE ( Flights[arr_delay_min] )
+
+-- measure: Avg Departure Delay (min)
+-- table: Flights
+-- folder: 2 Punctuality
+-- format: #,0.0
+-- description: Average departure delay of operated flights.
+AVERAGE ( Flights[dep_delay_min] )
+
+-- measure: Avg Delay When Delayed (min)
+-- table: Flights
+-- folder: 2 Punctuality
+-- format: #,0.0
+-- description: Average arrival delay of the delayed flights only (severity of delays).
+CALCULATE ( AVERAGE ( Flights[arr_delay_min] ), Flights[is_delayed15] = 1 )
+
+-- measure: Delay Rate vs Network (pp)
+-- table: Flights
+-- folder: 2 Punctuality
+-- format: +0.0;-0.0;0.0
+-- description: Delay rate of the current selection minus the delay rate of the whole network, in percentage points.
+100 * ( [Delay Rate %] - CALCULATE ( [Delay Rate %], REMOVEFILTERS ( 'Origin Airport' ), REMOVEFILTERS ( Carrier ) ) )
+
+-- measure: Carrier Rank (On-time)
+-- table: Flights
+-- folder: 2 Punctuality
+-- format: 0
+-- description: Rank of the carrier by on-time %, 1 = most punctual.
+IF ( HASONEVALUE ( Carrier[carrier_label] ), RANKX ( ALL ( Carrier[carrier_label] ), [On-time %], , DESC ) )
+
+-- measure: Best Departure Hour
+-- table: Flights
+-- folder: 2 Punctuality
+-- format:
+-- description: Departure hour with the lowest delay rate in the current selection (hours with at least 100 operated flights).
+VAR t = ADDCOLUMNS ( VALUES ( 'Time'[hour_label] ), "@rate", [Delay Rate %], "@n", [Operated Flights] )
+RETURN MAXX ( TOPN ( 1, FILTER ( t, [@n] >= 100 ), [@rate], ASC ), 'Time'[hour_label] )
+
+-- measure: Worst Departure Hour
+-- table: Flights
+-- folder: 2 Punctuality
+-- format:
+-- description: Departure hour with the highest delay rate in the current selection (hours with at least 100 operated flights).
+VAR t = ADDCOLUMNS ( VALUES ( 'Time'[hour_label] ), "@rate", [Delay Rate %], "@n", [Operated Flights] )
+RETURN MAXX ( TOPN ( 1, FILTER ( t, [@n] >= 100 ), [@rate], DESC ), 'Time'[hour_label] )
+
+-- measure: Selection Title
+-- table: Flights
+-- folder: 6 Titles
+-- format:
+-- description: Dynamic title: scope of the current filters.
+VAR c = IF ( ISFILTERED ( Carrier[carrier_label] ), SELECTEDVALUE ( Carrier[carrier_label], "several carriers" ), "all carriers" )
+VAR a = IF ( ISFILTERED ( 'Origin Airport'[origin_label] ), SELECTEDVALUE ( 'Origin Airport'[origin_label], "several airports" ), "all airports" )
+RETURN "Flights from " & a & ", " & c & " - " & FORMAT ( [Flights], "#,0" ) & " flights"
+
+-- measure: Total Delay Minutes
+-- table: Flights
+-- folder: 3 Causes
+-- format: #,0
+-- description: Delay minutes attributed to a cause by the carriers (delayed flights only).
+SUM ( Flights[carrier_delay_min] ) + SUM ( Flights[weather_delay_min] ) + SUM ( Flights[nas_delay_min] )
+    + SUM ( Flights[security_delay_min] ) + SUM ( Flights[late_aircraft_delay_min] )
+
+-- measure: Carrier Delay %
+-- table: Flights
+-- folder: 3 Causes
+-- format: 0.0%
+-- description: Share of delay minutes caused by the airline (crew, maintenance, cleaning, fuelling...).
+DIVIDE ( SUM ( Flights[carrier_delay_min] ), [Total Delay Minutes] )
+
+-- measure: Weather Delay %
+-- table: Flights
+-- folder: 3 Causes
+-- format: 0.0%
+-- description: Share of delay minutes caused by extreme weather.
+DIVIDE ( SUM ( Flights[weather_delay_min] ), [Total Delay Minutes] )
+
+-- measure: NAS Delay %
+-- table: Flights
+-- folder: 3 Causes
+-- format: 0.0%
+-- description: Share of delay minutes caused by the National Aviation System (air traffic control, non-extreme weather, volume).
+DIVIDE ( SUM ( Flights[nas_delay_min] ), [Total Delay Minutes] )
+
+-- measure: Security Delay %
+-- table: Flights
+-- folder: 3 Causes
+-- format: 0.0%
+-- description: Share of delay minutes caused by security.
+DIVIDE ( SUM ( Flights[security_delay_min] ), [Total Delay Minutes] )
+
+-- measure: Late Aircraft Delay %
+-- table: Flights
+-- folder: 3 Causes
+-- format: 0.0%
+-- description: Share of delay minutes propagated from a previous late flight of the same aircraft.
+DIVIDE ( SUM ( Flights[late_aircraft_delay_min] ), [Total Delay Minutes] )
+
+-- measure: Delay Minutes
+-- table: Flights
+-- folder: 3 Causes
+-- format: #,0
+-- description: Use with 'Delay Cause'[cause_name] on the legend: minutes of the selected cause (dominant cause per flight).
+SUM ( Flights[arr_delay_min] )
+
+-- measure: Avg Scheduled Turn (min)
+-- table: Flights
+-- folder: 4 Network
+-- format: #,0
+-- description: Average scheduled ground time between two legs of the same aircraft.
+AVERAGE ( Flights[sched_turn_min] )
+
+-- measure: Late Aircraft Share of Delayed Flights
+-- table: Flights
+-- folder: 4 Network
+-- format: 0.0%
+-- description: Share of delayed flights whose dominant cause is a late-arriving aircraft (delay propagation).
+DIVIDE ( CALCULATE ( [Delayed Flights], 'Delay Cause'[cause_code] = "LATE_AIRCRAFT" ), [Delayed Flights] )
+
+-- measure: Avg Delay Probability
+-- table: Flights
+-- folder: 5 Prediction
+-- format: 0.0%
+-- description: Average predicted probability of a 15+ minute arrival delay (LightGBM).
+AVERAGE ( Flights[delay_probability] )
+
+-- measure: Avg Baseline Probability
+-- table: Flights
+-- folder: 5 Prediction
+-- format: 0.0%
+-- description: Historical delay rate of the route x departure hour (baseline model).
+AVERAGE ( Flights[baseline_probability] )
+
+-- measure: Scored Flights
+-- table: Flights
+-- folder: 5 Prediction
+-- format: #,0
+-- description: Flights with a model score (departures from the 30 hub airports).
+CALCULATE ( [Flights], NOT ISBLANK ( Flights[delay_probability] ) )
+
+-- measure: Actual Delay Rate (scored)
+-- table: Flights
+-- folder: 5 Prediction
+-- format: 0.0%
+-- description: Observed delay rate of the scored, operated flights (compare with Avg Delay Probability).
+CALCULATE ( [Delay Rate %], NOT ISBLANK ( Flights[delay_probability] ) )
+
+-- measure: High-risk Flights
+-- table: Flights
+-- folder: 5 Prediction
+-- format: #,0
+-- description: Flights with a predicted delay probability of 40% or more.
+CALCULATE ( [Flights], Flights[risk_band] IN { "High", "Very high" } )
+
+-- measure: Delay Rate of High-risk Flights
+-- table: Flights
+-- folder: 5 Prediction
+-- format: 0.0%
+-- description: Observed delay rate of the flights flagged High / Very high risk (hit rate of the model).
+CALCULATE ( [Delay Rate %], Flights[risk_band] IN { "High", "Very high" } )
+
+-- measure: Model Precision
+-- table: Flights
+-- folder: 5 Prediction
+-- format: 0.0%
+-- description: Among operated flights predicted delayed, share actually delayed.
+DIVIDE (
+    CALCULATE ( [Flights], Flights[predicted_delayed] = 1, Flights[is_delayed15] = 1, Flights[is_operated] = 1 ),
+    CALCULATE ( [Flights], Flights[predicted_delayed] = 1, Flights[is_operated] = 1 )
+)
+
+-- measure: Model Recall
+-- table: Flights
+-- folder: 5 Prediction
+-- format: 0.0%
+-- description: Among delayed scored flights, share the model predicted as delayed.
+DIVIDE (
+    CALCULATE ( [Flights], Flights[predicted_delayed] = 1, Flights[is_delayed15] = 1, Flights[is_operated] = 1 ),
+    CALCULATE ( [Flights], Flights[is_delayed15] = 1, NOT ISBLANK ( Flights[delay_probability] ) )
+)
+
+-- measure: Anomalous Days
+-- table: Anomalies
+-- folder: Anomalies
+-- format: #,0
+-- description: Airport-days flagged as abnormal disruption days.
+CALCULATE ( COUNTROWS ( Anomalies ), Anomalies[is_anomaly] = 1 )
+
+-- measure: Severe Anomalous Days
+-- table: Anomalies
+-- folder: Anomalies
+-- format: #,0
+-- description: Airport-days flagged Severe.
+CALCULATE ( COUNTROWS ( Anomalies ), Anomalies[severity] = "Severe" )
+
+-- measure: Max Robust Z
+-- table: Anomalies
+-- folder: Anomalies
+-- format: 0.0
+-- description: Highest robust z-score among delay rate, cancellation rate and average delay.
+MAXX ( Anomalies, MAX ( MAX ( Anomalies[robust_z_delay], Anomalies[robust_z_cancel] ), Anomalies[robust_z_avg_delay] ) )
+
+-- measure: Metric Value
+-- table: Model Metrics
+-- folder: Model
+-- format: 0.000
+-- description: Value of a test-set metric (use with model_name and metric).
+MAX ( 'Model Metrics'[metric_value] )
+
+-- measure: AUC LightGBM
+-- table: Model Metrics
+-- folder: Model
+-- format: 0.000
+-- description: ROC AUC of the LightGBM model on the held-out month.
+CALCULATE ( MAX ( 'Model Metrics'[metric_value] ), 'Model Metrics'[model_name] = "LightGBM", 'Model Metrics'[metric] = "auc" )
+
+-- measure: AUC Baseline
+-- table: Model Metrics
+-- folder: Model
+-- format: 0.000
+-- description: ROC AUC of the historical-rate baseline on the held-out month.
+CALCULATE ( MAX ( 'Model Metrics'[metric_value] ), 'Model Metrics'[model_name] = "Historical rate (route x hour)", 'Model Metrics'[metric] = "auc" )
+
+-- measure: Observed Rate
+-- table: Calibration
+-- folder: Model
+-- format: 0.0%
+-- description: Observed delay rate in a calibration bin.
+AVERAGE ( Calibration[observed_rate] )
+
+-- measure: Mean Predicted
+-- table: Calibration
+-- folder: Model
+-- format: 0.0%
+-- description: Mean predicted probability in a calibration bin.
+AVERAGE ( Calibration[mean_predicted] )
+
+-- measure: Importance %
+-- table: Feature Importance
+-- folder: Model
+-- format: 0.0
+-- description: Share of total LightGBM gain (%).
+SUM ( 'Feature Importance'[importance_pct] )
+
+-- measure: Last ETL Run
+-- table: ETL Audit
+-- folder: ETL
+-- format: yyyy-mm-dd hh:nn
+-- description: Start time of the last master package run.
+CALCULATE ( MAX ( 'ETL Audit'[start_time] ), 'ETL Audit'[package_name] = "Master" )

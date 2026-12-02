@@ -1,0 +1,90 @@
+table 'ETL Audit'
+
+	/// Start time of the last master package run.
+	measure 'Last ETL Run' = CALCULATE ( MAX ( 'ETL Audit'[start_time] ), 'ETL Audit'[package_name] = "Master" )
+		formatString: yyyy-mm-dd hh:nn
+		displayFolder: ETL
+
+	column audit_id
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: audit_id
+
+	column parent_id
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: parent_id
+
+	column package_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: package_name
+
+	column step_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: step_name
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	column rows_read
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: rows_read
+
+	column rows_inserted
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: rows_inserted
+
+	column rows_updated
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: rows_updated
+
+	column rows_rejected
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: rows_rejected
+
+	column start_time
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		summarizeBy: none
+		sourceColumn: start_time
+
+	column end_time
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		summarizeBy: none
+		sourceColumn: end_time
+
+	column duration_s
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: duration_s
+
+	column message
+		dataType: string
+		summarizeBy: none
+		sourceColumn: message
+
+	partition 'ETL Audit' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="rpt",Item="etl_audit_log"]}[Data]
+				in
+				    Data
+

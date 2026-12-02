@@ -1,0 +1,57 @@
+table 'Destination Airport'
+
+	column dest_airport_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dest_airport_key
+
+	column dest_code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: dest_code
+
+	column dest_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: dest_name
+
+	column dest_city
+		dataType: string
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: dest_city
+
+	column dest_state
+		dataType: string
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: dest_state
+
+	column dest_latitude
+		dataType: double
+		dataCategory: Latitude
+		summarizeBy: sum
+		sourceColumn: dest_latitude
+
+	column dest_longitude
+		dataType: double
+		dataCategory: Longitude
+		summarizeBy: sum
+		sourceColumn: dest_longitude
+
+	column dest_airport_class
+		dataType: string
+		summarizeBy: none
+		sourceColumn: dest_airport_class
+
+	partition 'Destination Airport' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="rpt",Item="dim_dest_airport"]}[Data]
+				in
+				    Data
+

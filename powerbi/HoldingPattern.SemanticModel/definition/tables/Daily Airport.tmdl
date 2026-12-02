@@ -1,0 +1,158 @@
+table 'Daily Airport'
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column airport_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: airport_key
+
+	column iata_code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: iata_code
+
+	column departures
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: departures
+
+	column dep_delayed15
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: dep_delayed15
+
+	column arr_delayed15
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: arr_delayed15
+
+	column cancelled
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: cancelled
+
+	column diverted
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: diverted
+
+	column avg_dep_delay_min
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: avg_dep_delay_min
+
+	column avg_arr_delay_min
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: avg_arr_delay_min
+
+	column p90_dep_delay_min
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: p90_dep_delay_min
+
+	column carrier_delay_min
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: carrier_delay_min
+
+	column weather_delay_min
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: weather_delay_min
+
+	column nas_delay_min
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: nas_delay_min
+
+	column security_delay_min
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: security_delay_min
+
+	column late_aircraft_delay_min
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: late_aircraft_delay_min
+
+	column dep_delay_rate
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: average
+		sourceColumn: dep_delay_rate
+
+	column cancel_rate
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: average
+		sourceColumn: cancel_rate
+
+	column ifr_hours
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ifr_hours
+
+	column thunderstorm_hours
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: thunderstorm_hours
+
+	column snow_hours
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: snow_hours
+
+	column max_gust_kt
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: max_gust_kt
+
+	column min_visibility_mi
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: min_visibility_mi
+
+	column refreshed_at
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd hh:nn
+		summarizeBy: none
+		sourceColumn: refreshed_at
+
+	column anomaly_severity
+		dataType: string
+		summarizeBy: none
+		sourceColumn: anomaly_severity
+
+	partition 'Daily Airport' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="rpt",Item="daily_airport"]}[Data]
+				in
+				    Data
+

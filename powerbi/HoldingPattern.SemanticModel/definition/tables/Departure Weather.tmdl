@@ -1,0 +1,134 @@
+table 'Departure Weather'
+
+	column dep_weather_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dep_weather_key
+
+	column dep_wx_airport
+		dataType: string
+		summarizeBy: none
+		sourceColumn: dep_wx_airport
+
+	column dep_wx_hour_utc
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		summarizeBy: none
+		sourceColumn: dep_wx_hour_utc
+
+	column dep_temperature_c
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: dep_temperature_c
+
+	column dep_wind_kt
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: dep_wind_kt
+
+	column dep_gust_kt
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: dep_gust_kt
+
+	column dep_visibility_mi
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: dep_visibility_mi
+
+	column dep_ceiling_ft
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: dep_ceiling_ft
+
+	column dep_precip_mm
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: dep_precip_mm
+
+	column dep_flight_category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: dep_flight_category
+		sortByColumn: dep_flight_category_order
+
+	column dep_flight_category_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dep_flight_category_order
+
+	column dep_weather_condition
+		dataType: string
+		summarizeBy: none
+		sourceColumn: dep_weather_condition
+
+	column dep_wind_band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: dep_wind_band
+		sortByColumn: dep_wind_band_order
+
+	column dep_wind_band_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dep_wind_band_order
+
+	column dep_visibility_band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: dep_visibility_band
+		sortByColumn: dep_visibility_band_order
+
+	column dep_visibility_band_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dep_visibility_band_order
+
+	column dep_ceiling_band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: dep_ceiling_band
+		sortByColumn: dep_ceiling_band_order
+
+	column dep_ceiling_band_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dep_ceiling_band_order
+
+	column dep_temperature_band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: dep_temperature_band
+
+	column dep_thunderstorm
+		dataType: string
+		summarizeBy: none
+		sourceColumn: dep_thunderstorm
+
+	column dep_snow
+		dataType: string
+		summarizeBy: none
+		sourceColumn: dep_snow
+
+	partition 'Departure Weather' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="rpt",Item="dim_dep_weather"]}[Data]
+				in
+				    Data
+

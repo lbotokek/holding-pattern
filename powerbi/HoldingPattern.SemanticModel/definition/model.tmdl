@@ -1,0 +1,21 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+
+ref table Flights
+ref table Date
+ref table Time
+ref table Carrier
+ref table 'Origin Airport'
+ref table 'Destination Airport'
+ref table Aircraft
+ref table 'Departure Weather'
+ref table 'Delay Cause'
+ref table 'Daily Airport'
+ref table Anomalies
+ref table 'Model Metrics'
+ref table 'Feature Importance'
+ref table Calibration
+ref table 'ETL Audit'
+
