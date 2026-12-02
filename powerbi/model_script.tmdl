@@ -1,0 +1,1575 @@
+createOrReplace
+
+	model Model
+		culture: en-US
+		defaultPowerBIDataSourceVersion: powerBI_V3
+		sourceQueryCulture: en-US
+
+		table Flights
+
+			/// Number of scheduled flights.
+			measure Flights = COUNTROWS ( Flights )
+				formatString: #,0
+				displayFolder: 1 Volume
+
+			/// Flights that were neither cancelled nor diverted.
+			measure 'Operated Flights' = CALCULATE ( [Flights], Flights[is_operated] = 1 )
+				formatString: #,0
+				displayFolder: 1 Volume
+
+			/// Operated flights arriving 15 minutes late or more.
+			measure 'Delayed Flights' = SUM ( Flights[is_delayed15] )
+				formatString: #,0
+				displayFolder: 1 Volume
+
+			/// Cancelled flights.
+			measure 'Cancelled Flights' = SUM ( Flights[is_cancelled] )
+				formatString: #,0
+				displayFolder: 1 Volume
+
+			/// Share of operated flights arriving less than 15 minutes late.
+			measure 'On-time %' = DIVIDE ( [Operated Flights] - [Delayed Flights], [Operated Flights] )
+				formatString: 0.0%
+				displayFolder: 2 Punctuality
+
+			/// Share of operated flights arriving 15+ minutes late.
+			measure 'Delay Rate %' = DIVIDE ( [Delayed Flights], [Operated Flights] )
+				formatString: 0.0%
+				displayFolder: 2 Punctuality
+
+			/// Share of operated flights departing 15+ minutes late.
+			measure 'Departure Delay Rate %' = DIVIDE ( SUM ( Flights[is_dep_delayed15] ), [Operated Flights] )
+				formatString: 0.0%
+				displayFolder: 2 Punctuality
+
+			/// Cancelled flights / scheduled flights.
+			measure 'Cancellation Rate %' = DIVIDE ( [Cancelled Flights], [Flights] )
+				formatString: 0.00%
+				displayFolder: 2 Punctuality
+
+			/// Diverted flights / scheduled flights.
+			measure 'Diversion Rate %' = DIVIDE ( SUM ( Flights[is_diverted] ), [Flights] )
+				formatString: 0.00%
+				displayFolder: 2 Punctuality
+
+			/// Average arrival delay of operated flights (early arrivals count as negative).
+			measure 'Avg Arrival Delay (min)' = AVERAGE ( Flights[arr_delay_min] )
+				formatString: #,0.0
+				displayFolder: 2 Punctuality
+
+			/// Average departure delay of operated flights.
+			measure 'Avg Departure Delay (min)' = AVERAGE ( Flights[dep_delay_min] )
+				formatString: #,0.0
+				displayFolder: 2 Punctuality
+
+			/// Average arrival delay of the delayed flights only (severity of delays).
+			measure 'Avg Delay When Delayed (min)' = CALCULATE ( AVERAGE ( Flights[arr_delay_min] ), Flights[is_delayed15] = 1 )
+				formatString: #,0.0
+				displayFolder: 2 Punctuality
+
+			/// Delay rate of the current selection minus the delay rate of the whole network, in percentage points.
+			measure 'Delay Rate vs Network (pp)' = 100 * ( [Delay Rate %] - CALCULATE ( [Delay Rate %], REMOVEFILTERS ( 'Origin Airport' ), REMOVEFILTERS ( Carrier ) ) )
+				formatString: +0.0;-0.0;0.0
+				displayFolder: 2 Punctuality
+
+			/// Rank of the carrier by on-time %, 1 = most punctual.
+			measure 'Carrier Rank (On-time)' = IF ( HASONEVALUE ( Carrier[carrier_label] ), RANKX ( ALL ( Carrier[carrier_label] ), [On-time %], , DESC ) )
+				formatString: 0
+				displayFolder: 2 Punctuality
+
+			/// Departure hour with the lowest delay rate in the current selection (hours with at least 100 operated flights).
+			measure 'Best Departure Hour' =
+					VAR t = ADDCOLUMNS ( VALUES ( 'Time'[hour_label] ), "@rate", [Delay Rate %], "@n", [Operated Flights] )
+					RETURN MAXX ( TOPN ( 1, FILTER ( t, [@n] >= 100 ), [@rate], ASC ), 'Time'[hour_label] )
+				displayFolder: 2 Punctuality
+
+			/// Departure hour with the highest delay rate in the current selection (hours with at least 100 operated flights).
+			measure 'Worst Departure Hour' =
+					VAR t = ADDCOLUMNS ( VALUES ( 'Time'[hour_label] ), "@rate", [Delay Rate %], "@n", [Operated Flights] )
+					RETURN MAXX ( TOPN ( 1, FILTER ( t, [@n] >= 100 ), [@rate], DESC ), 'Time'[hour_label] )
+				displayFolder: 2 Punctuality
+
+			/// Dynamic title: scope of the current filters.
+			measure 'Selection Title' =
+					VAR c = IF ( ISFILTERED ( Carrier[carrier_label] ), SELECTEDVALUE ( Carrier[carrier_label], "several carriers" ), "all carriers" )
+					VAR a = IF ( ISFILTERED ( 'Origin Airport'[origin_label] ), SELECTEDVALUE ( 'Origin Airport'[origin_label], "several airports" ), "all airports" )
+					RETURN "Flights from " & a & ", " & c & " - " & FORMAT ( [Flights], "#,0" ) & " flights"
+				displayFolder: 6 Titles
+
+			/// Delay minutes attributed to a cause by the carriers (delayed flights only).
+			measure 'Total Delay Minutes' =
+					SUM ( Flights[carrier_delay_min] ) + SUM ( Flights[weather_delay_min] ) + SUM ( Flights[nas_delay_min] )
+					    + SUM ( Flights[security_delay_min] ) + SUM ( Flights[late_aircraft_delay_min] )
+				formatString: #,0
+				displayFolder: 3 Causes
+
+			/// Share of delay minutes caused by the airline (crew, maintenance, cleaning, fuelling...).
+			measure 'Carrier Delay %' = DIVIDE ( SUM ( Flights[carrier_delay_min] ), [Total Delay Minutes] )
+				formatString: 0.0%
+				displayFolder: 3 Causes
+
+			/// Share of delay minutes caused by extreme weather.
+			measure 'Weather Delay %' = DIVIDE ( SUM ( Flights[weather_delay_min] ), [Total Delay Minutes] )
+				formatString: 0.0%
+				displayFolder: 3 Causes
+
+			/// Share of delay minutes caused by the National Aviation System (air traffic control, non-extreme weather, volume).
+			measure 'NAS Delay %' = DIVIDE ( SUM ( Flights[nas_delay_min] ), [Total Delay Minutes] )
+				formatString: 0.0%
+				displayFolder: 3 Causes
+
+			/// Share of delay minutes caused by security.
+			measure 'Security Delay %' = DIVIDE ( SUM ( Flights[security_delay_min] ), [Total Delay Minutes] )
+				formatString: 0.0%
+				displayFolder: 3 Causes
+
+			/// Share of delay minutes propagated from a previous late flight of the same aircraft.
+			measure 'Late Aircraft Delay %' = DIVIDE ( SUM ( Flights[late_aircraft_delay_min] ), [Total Delay Minutes] )
+				formatString: 0.0%
+				displayFolder: 3 Causes
+
+			/// Use with 'Delay Cause'[cause_name] on the legend: minutes of the selected cause (dominant cause per flight).
+			measure 'Delay Minutes' = SUM ( Flights[arr_delay_min] )
+				formatString: #,0
+				displayFolder: 3 Causes
+
+			/// Average scheduled ground time between two legs of the same aircraft.
+			measure 'Avg Scheduled Turn (min)' = AVERAGE ( Flights[sched_turn_min] )
+				formatString: #,0
+				displayFolder: 4 Network
+
+			/// Share of delayed flights whose dominant cause is a late-arriving aircraft (delay propagation).
+			measure 'Late Aircraft Share of Delayed Flights' = DIVIDE ( CALCULATE ( [Delayed Flights], 'Delay Cause'[cause_code] = "LATE_AIRCRAFT" ), [Delayed Flights] )
+				formatString: 0.0%
+				displayFolder: 4 Network
+
+			/// Average predicted probability of a 15+ minute arrival delay (LightGBM).
+			measure 'Avg Delay Probability' = AVERAGE ( Flights[delay_probability] )
+				formatString: 0.0%
+				displayFolder: 5 Prediction
+
+			/// Historical delay rate of the route x departure hour (baseline model).
+			measure 'Avg Baseline Probability' = AVERAGE ( Flights[baseline_probability] )
+				formatString: 0.0%
+				displayFolder: 5 Prediction
+
+			/// Flights with a model score (departures from the 30 hub airports).
+			measure 'Scored Flights' = CALCULATE ( [Flights], NOT ISBLANK ( Flights[delay_probability] ) )
+				formatString: #,0
+				displayFolder: 5 Prediction
+
+			/// Observed delay rate of the scored, operated flights (compare with Avg Delay Probability).
+			measure 'Actual Delay Rate (scored)' = CALCULATE ( [Delay Rate %], NOT ISBLANK ( Flights[delay_probability] ) )
+				formatString: 0.0%
+				displayFolder: 5 Prediction
+
+			/// Flights with a predicted delay probability of 40% or more.
+			measure 'High-risk Flights' = CALCULATE ( [Flights], Flights[risk_band] IN { "High", "Very high" } )
+				formatString: #,0
+				displayFolder: 5 Prediction
+
+			/// Observed delay rate of the flights flagged High / Very high risk (hit rate of the model).
+			measure 'Delay Rate of High-risk Flights' = CALCULATE ( [Delay Rate %], Flights[risk_band] IN { "High", "Very high" } )
+				formatString: 0.0%
+				displayFolder: 5 Prediction
+
+			/// Among operated flights predicted delayed, share actually delayed.
+			measure 'Model Precision' =
+					DIVIDE (
+					    CALCULATE ( [Flights], Flights[predicted_delayed] = 1, Flights[is_delayed15] = 1, Flights[is_operated] = 1 ),
+					    CALCULATE ( [Flights], Flights[predicted_delayed] = 1, Flights[is_operated] = 1 )
+					)
+				formatString: 0.0%
+				displayFolder: 5 Prediction
+
+			/// Among delayed scored flights, share the model predicted as delayed.
+			measure 'Model Recall' =
+					DIVIDE (
+					    CALCULATE ( [Flights], Flights[predicted_delayed] = 1, Flights[is_delayed15] = 1, Flights[is_operated] = 1 ),
+					    CALCULATE ( [Flights], Flights[is_delayed15] = 1, NOT ISBLANK ( Flights[delay_probability] ) )
+					)
+				formatString: 0.0%
+				displayFolder: 5 Prediction
+
+			column flight_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: flight_key
+
+			column date_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: date_key
+
+			column sched_dep_time_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: sched_dep_time_key
+
+			column carrier_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: carrier_key
+
+			column origin_airport_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: origin_airport_key
+
+			column dest_airport_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: dest_airport_key
+
+			column aircraft_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: aircraft_key
+
+			column dep_weather_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: dep_weather_key
+
+			column arr_weather_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: arr_weather_key
+
+			column delay_cause_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: delay_cause_key
+
+			column flight_number
+				dataType: string
+				summarizeBy: none
+				sourceColumn: flight_number
+
+			column tail_number
+				dataType: string
+				summarizeBy: none
+				sourceColumn: tail_number
+
+			column sched_dep_local
+				dataType: dateTime
+				formatString: yyyy-mm-dd hh:nn
+				summarizeBy: none
+				sourceColumn: sched_dep_local
+
+			column sched_dep_utc
+				dataType: dateTime
+				isHidden
+				formatString: yyyy-mm-dd hh:nn
+				summarizeBy: none
+				sourceColumn: sched_dep_utc
+
+			column dep_hour
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: dep_hour
+
+			column dep_delay_min
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: dep_delay_min
+
+			column arr_delay_min
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: arr_delay_min
+
+			column taxi_out_min
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: taxi_out_min
+
+			column distance_mi
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: distance_mi
+
+			column carrier_delay_min
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: carrier_delay_min
+
+			column weather_delay_min
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: weather_delay_min
+
+			column nas_delay_min
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: nas_delay_min
+
+			column security_delay_min
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: security_delay_min
+
+			column late_aircraft_delay_min
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: late_aircraft_delay_min
+
+			column is_delayed15
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: is_delayed15
+
+			column is_dep_delayed15
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: is_dep_delayed15
+
+			column is_cancelled
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: is_cancelled
+
+			column is_diverted
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: is_diverted
+
+			column is_operated
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: is_operated
+
+			column leg_of_day
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: leg_of_day
+
+			column sched_turn_min
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: sched_turn_min
+
+			column delay_probability
+				dataType: double
+				formatString: 0.0%
+				summarizeBy: average
+				sourceColumn: delay_probability
+
+			column baseline_probability
+				dataType: double
+				formatString: 0.0%
+				summarizeBy: average
+				sourceColumn: baseline_probability
+
+			column predicted_delayed
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: predicted_delayed
+
+			column risk_band
+				dataType: string
+				summarizeBy: none
+				sourceColumn: risk_band
+				sortByColumn: risk_band_order
+
+			column risk_band_order
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: risk_band_order
+
+			column top_factor
+				dataType: string
+				summarizeBy: none
+				sourceColumn: top_factor
+
+			column ml_dataset
+				dataType: string
+				summarizeBy: none
+				sourceColumn: ml_dataset
+
+			partition Flights = m
+				mode: import
+				source =
+						let
+						    Source = Sql.Database(SqlServer, SqlDatabase),
+						    Data = Source{[Schema="rpt",Item="fact_flight"]}[Data]
+						in
+						    Data
+
+		table Date
+			dataCategory: Time
+
+			column date_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: date_key
+
+			column full_date
+				dataType: dateTime
+				isKey
+				formatString: yyyy-mm-dd
+				summarizeBy: none
+				sourceColumn: full_date
+
+			column year
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: year
+
+			column quarter
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: quarter
+
+			column quarter_name
+				dataType: string
+				summarizeBy: none
+				sourceColumn: quarter_name
+
+			column month
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: month
+
+			column month_name
+				dataType: string
+				summarizeBy: none
+				sourceColumn: month_name
+				sortByColumn: month
+
+			column month_short
+				dataType: string
+				summarizeBy: none
+				sourceColumn: month_short
+				sortByColumn: month
+
+			column year_month
+				dataType: string
+				summarizeBy: none
+				sourceColumn: year_month
+
+			column day_of_month
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: day_of_month
+
+			column day_of_week
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: day_of_week
+
+			column day_name
+				dataType: string
+				summarizeBy: none
+				sourceColumn: day_name
+				sortByColumn: day_of_week
+
+			column day_short
+				dataType: string
+				summarizeBy: none
+				sourceColumn: day_short
+				sortByColumn: day_of_week
+
+			column week_of_year
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: week_of_year
+
+			column day_type
+				dataType: string
+				summarizeBy: none
+				sourceColumn: day_type
+
+			column holiday_flag
+				dataType: string
+				summarizeBy: none
+				sourceColumn: holiday_flag
+
+			column holiday_name
+				dataType: string
+				summarizeBy: none
+				sourceColumn: holiday_name
+
+			hierarchy Calendar
+
+				level Year
+					column: year
+
+				level Quarter
+					column: quarter_name
+
+				level Month
+					column: month_name
+
+				level Day
+					column: full_date
+
+			partition Date = m
+				mode: import
+				source =
+						let
+						    Source = Sql.Database(SqlServer, SqlDatabase),
+						    Data = Source{[Schema="rpt",Item="dim_date"]}[Data]
+						in
+						    Data
+
+		table Time
+
+			column time_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: time_key
+
+			column hour
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: hour
+
+			column hour_label
+				dataType: string
+				summarizeBy: none
+				sourceColumn: hour_label
+				sortByColumn: hour
+
+			column hour_range
+				dataType: string
+				summarizeBy: none
+				sourceColumn: hour_range
+				sortByColumn: hour
+
+			column part_of_day
+				dataType: string
+				summarizeBy: none
+				sourceColumn: part_of_day
+				sortByColumn: part_of_day_order
+
+			column part_of_day_order
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: part_of_day_order
+
+			partition Time = m
+				mode: import
+				source =
+						let
+						    Source = Sql.Database(SqlServer, SqlDatabase),
+						    Data = Source{[Schema="rpt",Item="dim_time"]}[Data]
+						in
+						    Data
+
+		table Carrier
+
+			column carrier_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: carrier_key
+
+			column carrier_code
+				dataType: string
+				summarizeBy: none
+				sourceColumn: carrier_code
+
+			column carrier_name
+				dataType: string
+				summarizeBy: none
+				sourceColumn: carrier_name
+
+			column carrier_label
+				dataType: string
+				summarizeBy: none
+				sourceColumn: carrier_label
+
+			column carrier_group
+				dataType: string
+				summarizeBy: none
+				sourceColumn: carrier_group
+
+			partition Carrier = m
+				mode: import
+				source =
+						let
+						    Source = Sql.Database(SqlServer, SqlDatabase),
+						    Data = Source{[Schema="rpt",Item="dim_carrier"]}[Data]
+						in
+						    Data
+
+		table 'Origin Airport'
+
+			column origin_airport_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: origin_airport_key
+
+			column origin_code
+				dataType: string
+				summarizeBy: none
+				sourceColumn: origin_code
+
+			column origin_name
+				dataType: string
+				summarizeBy: none
+				sourceColumn: origin_name
+
+			column origin_city
+				dataType: string
+				dataCategory: City
+				summarizeBy: none
+				sourceColumn: origin_city
+
+			column origin_state
+				dataType: string
+				dataCategory: StateOrProvince
+				summarizeBy: none
+				sourceColumn: origin_state
+
+			column origin_latitude
+				dataType: double
+				dataCategory: Latitude
+				summarizeBy: sum
+				sourceColumn: origin_latitude
+
+			column origin_longitude
+				dataType: double
+				dataCategory: Longitude
+				summarizeBy: sum
+				sourceColumn: origin_longitude
+
+			column origin_airport_class
+				dataType: string
+				summarizeBy: none
+				sourceColumn: origin_airport_class
+
+			column origin_label
+				dataType: string
+				summarizeBy: none
+				sourceColumn: origin_label
+
+			hierarchy 'Origin Geography'
+
+				level State
+					column: origin_state
+
+				level Airport
+					column: origin_label
+
+			partition 'Origin Airport' = m
+				mode: import
+				source =
+						let
+						    Source = Sql.Database(SqlServer, SqlDatabase),
+						    Data = Source{[Schema="rpt",Item="dim_origin_airport"]}[Data]
+						in
+						    Data
+
+		table 'Destination Airport'
+
+			column dest_airport_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: dest_airport_key
+
+			column dest_code
+				dataType: string
+				summarizeBy: none
+				sourceColumn: dest_code
+
+			column dest_name
+				dataType: string
+				summarizeBy: none
+				sourceColumn: dest_name
+
+			column dest_city
+				dataType: string
+				dataCategory: City
+				summarizeBy: none
+				sourceColumn: dest_city
+
+			column dest_state
+				dataType: string
+				dataCategory: StateOrProvince
+				summarizeBy: none
+				sourceColumn: dest_state
+
+			column dest_latitude
+				dataType: double
+				dataCategory: Latitude
+				summarizeBy: sum
+				sourceColumn: dest_latitude
+
+			column dest_longitude
+				dataType: double
+				dataCategory: Longitude
+				summarizeBy: sum
+				sourceColumn: dest_longitude
+
+			column dest_airport_class
+				dataType: string
+				summarizeBy: none
+				sourceColumn: dest_airport_class
+
+			partition 'Destination Airport' = m
+				mode: import
+				source =
+						let
+						    Source = Sql.Database(SqlServer, SqlDatabase),
+						    Data = Source{[Schema="rpt",Item="dim_dest_airport"]}[Data]
+						in
+						    Data
+
+		table Aircraft
+
+			column aircraft_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: aircraft_key
+
+			column tail_number
+				dataType: string
+				summarizeBy: none
+				sourceColumn: tail_number
+
+			column manufacturer
+				dataType: string
+				summarizeBy: none
+				sourceColumn: manufacturer
+
+			column manufacturer_group
+				dataType: string
+				summarizeBy: none
+				sourceColumn: manufacturer_group
+
+			column model
+				dataType: string
+				summarizeBy: none
+				sourceColumn: model
+
+			column engine_type
+				dataType: string
+				summarizeBy: none
+				sourceColumn: engine_type
+
+			column num_seats
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: num_seats
+
+			column size_class
+				dataType: string
+				summarizeBy: none
+				sourceColumn: size_class
+
+			column year_built
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: year_built
+
+			column age_years
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: age_years
+
+			column age_group
+				dataType: string
+				summarizeBy: none
+				sourceColumn: age_group
+				sortByColumn: age_group_order
+
+			column age_group_order
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: age_group_order
+
+			column registry_status
+				dataType: string
+				summarizeBy: none
+				sourceColumn: registry_status
+
+			partition Aircraft = m
+				mode: import
+				source =
+						let
+						    Source = Sql.Database(SqlServer, SqlDatabase),
+						    Data = Source{[Schema="rpt",Item="dim_aircraft"]}[Data]
+						in
+						    Data
+
+		table 'Departure Weather'
+
+			column dep_weather_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: dep_weather_key
+
+			column dep_wx_airport
+				dataType: string
+				summarizeBy: none
+				sourceColumn: dep_wx_airport
+
+			column dep_wx_hour_utc
+				dataType: dateTime
+				formatString: yyyy-mm-dd hh:nn
+				summarizeBy: none
+				sourceColumn: dep_wx_hour_utc
+
+			column dep_temperature_c
+				dataType: double
+				summarizeBy: sum
+				sourceColumn: dep_temperature_c
+
+			column dep_wind_kt
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: dep_wind_kt
+
+			column dep_gust_kt
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: dep_gust_kt
+
+			column dep_visibility_mi
+				dataType: double
+				summarizeBy: sum
+				sourceColumn: dep_visibility_mi
+
+			column dep_ceiling_ft
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: dep_ceiling_ft
+
+			column dep_precip_mm
+				dataType: double
+				summarizeBy: sum
+				sourceColumn: dep_precip_mm
+
+			column dep_flight_category
+				dataType: string
+				summarizeBy: none
+				sourceColumn: dep_flight_category
+				sortByColumn: dep_flight_category_order
+
+			column dep_flight_category_order
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: dep_flight_category_order
+
+			column dep_weather_condition
+				dataType: string
+				summarizeBy: none
+				sourceColumn: dep_weather_condition
+
+			column dep_wind_band
+				dataType: string
+				summarizeBy: none
+				sourceColumn: dep_wind_band
+				sortByColumn: dep_wind_band_order
+
+			column dep_wind_band_order
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: dep_wind_band_order
+
+			column dep_visibility_band
+				dataType: string
+				summarizeBy: none
+				sourceColumn: dep_visibility_band
+				sortByColumn: dep_visibility_band_order
+
+			column dep_visibility_band_order
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: dep_visibility_band_order
+
+			column dep_ceiling_band
+				dataType: string
+				summarizeBy: none
+				sourceColumn: dep_ceiling_band
+				sortByColumn: dep_ceiling_band_order
+
+			column dep_ceiling_band_order
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: dep_ceiling_band_order
+
+			column dep_temperature_band
+				dataType: string
+				summarizeBy: none
+				sourceColumn: dep_temperature_band
+
+			column dep_thunderstorm
+				dataType: string
+				summarizeBy: none
+				sourceColumn: dep_thunderstorm
+
+			column dep_snow
+				dataType: string
+				summarizeBy: none
+				sourceColumn: dep_snow
+
+			partition 'Departure Weather' = m
+				mode: import
+				source =
+						let
+						    Source = Sql.Database(SqlServer, SqlDatabase),
+						    Data = Source{[Schema="rpt",Item="dim_dep_weather"]}[Data]
+						in
+						    Data
+
+		table 'Delay Cause'
+
+			column delay_cause_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: delay_cause_key
+
+			column cause_code
+				dataType: string
+				summarizeBy: none
+				sourceColumn: cause_code
+
+			column cause_name
+				dataType: string
+				summarizeBy: none
+				sourceColumn: cause_name
+
+			column flight_status
+				dataType: string
+				summarizeBy: none
+				sourceColumn: flight_status
+
+			column responsibility
+				dataType: string
+				summarizeBy: none
+				sourceColumn: responsibility
+
+			partition 'Delay Cause' = m
+				mode: import
+				source =
+						let
+						    Source = Sql.Database(SqlServer, SqlDatabase),
+						    Data = Source{[Schema="rpt",Item="dim_delay_cause"]}[Data]
+						in
+						    Data
+
+		table 'Daily Airport'
+
+			column date_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: date_key
+
+			column airport_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: airport_key
+
+			column iata_code
+				dataType: string
+				summarizeBy: none
+				sourceColumn: iata_code
+
+			column departures
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: departures
+
+			column dep_delayed15
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: dep_delayed15
+
+			column arr_delayed15
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: arr_delayed15
+
+			column cancelled
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: cancelled
+
+			column diverted
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: diverted
+
+			column avg_dep_delay_min
+				dataType: double
+				summarizeBy: sum
+				sourceColumn: avg_dep_delay_min
+
+			column avg_arr_delay_min
+				dataType: double
+				summarizeBy: sum
+				sourceColumn: avg_arr_delay_min
+
+			column p90_dep_delay_min
+				dataType: double
+				summarizeBy: sum
+				sourceColumn: p90_dep_delay_min
+
+			column carrier_delay_min
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: carrier_delay_min
+
+			column weather_delay_min
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: weather_delay_min
+
+			column nas_delay_min
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: nas_delay_min
+
+			column security_delay_min
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: security_delay_min
+
+			column late_aircraft_delay_min
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: late_aircraft_delay_min
+
+			column dep_delay_rate
+				dataType: double
+				formatString: 0.0%
+				summarizeBy: average
+				sourceColumn: dep_delay_rate
+
+			column cancel_rate
+				dataType: double
+				formatString: 0.0%
+				summarizeBy: average
+				sourceColumn: cancel_rate
+
+			column ifr_hours
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: ifr_hours
+
+			column thunderstorm_hours
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: thunderstorm_hours
+
+			column snow_hours
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: snow_hours
+
+			column max_gust_kt
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: max_gust_kt
+
+			column min_visibility_mi
+				dataType: double
+				summarizeBy: sum
+				sourceColumn: min_visibility_mi
+
+			column refreshed_at
+				dataType: dateTime
+				isHidden
+				formatString: yyyy-mm-dd hh:nn
+				summarizeBy: none
+				sourceColumn: refreshed_at
+
+			column anomaly_severity
+				dataType: string
+				summarizeBy: none
+				sourceColumn: anomaly_severity
+
+			partition 'Daily Airport' = m
+				mode: import
+				source =
+						let
+						    Source = Sql.Database(SqlServer, SqlDatabase),
+						    Data = Source{[Schema="rpt",Item="daily_airport"]}[Data]
+						in
+						    Data
+
+		table Anomalies
+
+			/// Airport-days flagged as abnormal disruption days.
+			measure 'Anomalous Days' = CALCULATE ( COUNTROWS ( Anomalies ), Anomalies[is_anomaly] = 1 )
+				formatString: #,0
+				displayFolder: Anomalies
+
+			/// Airport-days flagged Severe.
+			measure 'Severe Anomalous Days' = CALCULATE ( COUNTROWS ( Anomalies ), Anomalies[severity] = "Severe" )
+				formatString: #,0
+				displayFolder: Anomalies
+
+			/// Highest robust z-score among delay rate, cancellation rate and average delay.
+			measure 'Max Robust Z' = MAXX ( Anomalies, MAX ( MAX ( Anomalies[robust_z_delay], Anomalies[robust_z_cancel] ), Anomalies[robust_z_avg_delay] ) )
+				formatString: 0.0
+				displayFolder: Anomalies
+
+			column date_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: date_key
+
+			column origin_airport_key
+				dataType: int64
+				isHidden
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: origin_airport_key
+
+			column iata_code
+				dataType: string
+				summarizeBy: none
+				sourceColumn: iata_code
+
+			column departures
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: departures
+
+			column dep_delay_rate
+				dataType: double
+				formatString: 0.0%
+				summarizeBy: average
+				sourceColumn: dep_delay_rate
+
+			column cancel_rate
+				dataType: double
+				formatString: 0.0%
+				summarizeBy: average
+				sourceColumn: cancel_rate
+
+			column avg_dep_delay_min
+				dataType: double
+				summarizeBy: sum
+				sourceColumn: avg_dep_delay_min
+
+			column robust_z_delay
+				dataType: double
+				summarizeBy: sum
+				sourceColumn: robust_z_delay
+
+			column robust_z_cancel
+				dataType: double
+				summarizeBy: sum
+				sourceColumn: robust_z_cancel
+
+			column robust_z_avg_delay
+				dataType: double
+				summarizeBy: sum
+				sourceColumn: robust_z_avg_delay
+
+			column iforest_score
+				dataType: double
+				summarizeBy: sum
+				sourceColumn: iforest_score
+
+			column is_anomaly
+				dataType: boolean
+				summarizeBy: none
+				sourceColumn: is_anomaly
+
+			column severity
+				dataType: string
+				summarizeBy: none
+				sourceColumn: severity
+
+			column anomaly_reason
+				dataType: string
+				summarizeBy: none
+				sourceColumn: anomaly_reason
+
+			column main_weather
+				dataType: string
+				summarizeBy: none
+				sourceColumn: main_weather
+
+			partition Anomalies = m
+				mode: import
+				source =
+						let
+						    Source = Sql.Database(SqlServer, SqlDatabase),
+						    Data = Source{[Schema="rpt",Item="ml_anomalies"]}[Data]
+						in
+						    Data
+
+		table 'Model Metrics'
+
+			/// Value of a test-set metric (use with model_name and metric).
+			measure 'Metric Value' = MAX ( 'Model Metrics'[metric_value] )
+				formatString: 0.000
+				displayFolder: Model
+
+			/// ROC AUC of the LightGBM model on the held-out month.
+			measure 'AUC LightGBM' = CALCULATE ( MAX ( 'Model Metrics'[metric_value] ), 'Model Metrics'[model_name] = "LightGBM", 'Model Metrics'[metric] = "auc" )
+				formatString: 0.000
+				displayFolder: Model
+
+			/// ROC AUC of the historical-rate baseline on the held-out month.
+			measure 'AUC Baseline' = CALCULATE ( MAX ( 'Model Metrics'[metric_value] ), 'Model Metrics'[model_name] = "Historical rate (route x hour)", 'Model Metrics'[metric] = "auc" )
+				formatString: 0.000
+				displayFolder: Model
+
+			column model_name
+				dataType: string
+				summarizeBy: none
+				sourceColumn: model_name
+
+			column metric
+				dataType: string
+				summarizeBy: none
+				sourceColumn: metric
+
+			column metric_value
+				dataType: double
+				summarizeBy: sum
+				sourceColumn: metric_value
+
+			partition 'Model Metrics' = m
+				mode: import
+				source =
+						let
+						    Source = Sql.Database(SqlServer, SqlDatabase),
+						    Data = Source{[Schema="rpt",Item="ml_model_metrics"]}[Data]
+						in
+						    Data
+
+		table 'Feature Importance'
+
+			/// Share of total LightGBM gain (%).
+			measure 'Importance %' = SUM ( 'Feature Importance'[importance_pct] )
+				formatString: 0.0
+				displayFolder: Model
+
+			column feature
+				dataType: string
+				summarizeBy: none
+				sourceColumn: feature
+
+			column feature_group
+				dataType: string
+				summarizeBy: none
+				sourceColumn: feature_group
+
+			column importance_pct
+				dataType: double
+				summarizeBy: sum
+				sourceColumn: importance_pct
+
+			column importance_rank
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: importance_rank
+
+			partition 'Feature Importance' = m
+				mode: import
+				source =
+						let
+						    Source = Sql.Database(SqlServer, SqlDatabase),
+						    Data = Source{[Schema="rpt",Item="ml_feature_importance"]}[Data]
+						in
+						    Data
+
+		table Calibration
+
+			/// Observed delay rate in a calibration bin.
+			measure 'Observed Rate' = AVERAGE ( Calibration[observed_rate] )
+				formatString: 0.0%
+				displayFolder: Model
+
+			/// Mean predicted probability in a calibration bin.
+			measure 'Mean Predicted' = AVERAGE ( Calibration[mean_predicted] )
+				formatString: 0.0%
+				displayFolder: Model
+
+			column model_name
+				dataType: string
+				summarizeBy: none
+				sourceColumn: model_name
+
+			column bin_no
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: bin_no
+
+			column mean_predicted
+				dataType: double
+				formatString: 0.0%
+				summarizeBy: average
+				sourceColumn: mean_predicted
+
+			column observed_rate
+				dataType: double
+				formatString: 0.0%
+				summarizeBy: average
+				sourceColumn: observed_rate
+
+			column n_flights
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: n_flights
+
+			partition Calibration = m
+				mode: import
+				source =
+						let
+						    Source = Sql.Database(SqlServer, SqlDatabase),
+						    Data = Source{[Schema="rpt",Item="ml_calibration"]}[Data]
+						in
+						    Data
+
+		table 'ETL Audit'
+
+			/// Start time of the last master package run.
+			measure 'Last ETL Run' = CALCULATE ( MAX ( 'ETL Audit'[start_time] ), 'ETL Audit'[package_name] = "Master" )
+				formatString: yyyy-mm-dd hh:nn
+				displayFolder: ETL
+
+			column audit_id
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: audit_id
+
+			column parent_id
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: parent_id
+
+			column package_name
+				dataType: string
+				summarizeBy: none
+				sourceColumn: package_name
+
+			column step_name
+				dataType: string
+				summarizeBy: none
+				sourceColumn: step_name
+
+			column status
+				dataType: string
+				summarizeBy: none
+				sourceColumn: status
+
+			column rows_read
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: rows_read
+
+			column rows_inserted
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: rows_inserted
+
+			column rows_updated
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: rows_updated
+
+			column rows_rejected
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: rows_rejected
+
+			column start_time
+				dataType: dateTime
+				formatString: yyyy-mm-dd hh:nn
+				summarizeBy: none
+				sourceColumn: start_time
+
+			column end_time
+				dataType: dateTime
+				formatString: yyyy-mm-dd hh:nn
+				summarizeBy: none
+				sourceColumn: end_time
+
+			column duration_s
+				dataType: int64
+				formatString: 0
+				summarizeBy: sum
+				sourceColumn: duration_s
+
+			column message
+				dataType: string
+				summarizeBy: none
+				sourceColumn: message
+
+			partition 'ETL Audit' = m
+				mode: import
+				source =
+						let
+						    Source = Sql.Database(SqlServer, SqlDatabase),
+						    Data = Source{[Schema="rpt",Item="etl_audit_log"]}[Data]
+						in
+						    Data
+
+		relationship Flights_date_key__Date
+			fromColumn: Flights.date_key
+			toColumn: Date.date_key
+
+		relationship Flights_sched_dep_time_key__Time
+			fromColumn: Flights.sched_dep_time_key
+			toColumn: Time.time_key
+
+		relationship Flights_carrier_key__Carrier
+			fromColumn: Flights.carrier_key
+			toColumn: Carrier.carrier_key
+
+		relationship 'Flights_origin_airport_key__Origin Airport'
+			fromColumn: Flights.origin_airport_key
+			toColumn: 'Origin Airport'.origin_airport_key
+
+		relationship 'Flights_dest_airport_key__Destination Airport'
+			fromColumn: Flights.dest_airport_key
+			toColumn: 'Destination Airport'.dest_airport_key
+
+		relationship Flights_aircraft_key__Aircraft
+			fromColumn: Flights.aircraft_key
+			toColumn: Aircraft.aircraft_key
+
+		relationship 'Flights_dep_weather_key__Departure Weather'
+			fromColumn: Flights.dep_weather_key
+			toColumn: 'Departure Weather'.dep_weather_key
+
+		relationship 'Flights_delay_cause_key__Delay Cause'
+			fromColumn: Flights.delay_cause_key
+			toColumn: 'Delay Cause'.delay_cause_key
+
+		relationship 'Daily Airport_date_key__Date'
+			fromColumn: 'Daily Airport'.date_key
+			toColumn: Date.date_key
+
+		relationship 'Daily Airport_airport_key__Origin Airport'
+			fromColumn: 'Daily Airport'.airport_key
+			toColumn: 'Origin Airport'.origin_airport_key
+
+		relationship Anomalies_date_key__Date
+			fromColumn: Anomalies.date_key
+			toColumn: Date.date_key
+
+		relationship 'Anomalies_origin_airport_key__Origin Airport'
+			fromColumn: Anomalies.origin_airport_key
+			toColumn: 'Origin Airport'.origin_airport_key
+
+		expression SqlServer = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+		expression SqlDatabase = "mart" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+

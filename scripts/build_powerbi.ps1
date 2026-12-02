@@ -182,5 +182,12 @@ if (-not (Test-Path (Join-Path $rpDir "report.json")) -and -not (Test-Path (Join
 
 # round-trip check: the TMDL folder must deserialize without error
 $check = [Microsoft.AnalysisServices.Tabular.TmdlSerializer]::DeserializeDatabaseFromFolder((Join-Path $smDir "definition"))
+
+# Plan B: the whole model as one TMDL "createOrReplace" script, to paste into Power BI Desktop's
+# TMDL view (new empty report > TMDL view > paste > Apply) if the .pbip cannot be opened.
+$doc = [Microsoft.AnalysisServices.Tabular.Scripting.TmdlScriptingUtility]::ScriptCreateOrReplace($check.Model, $null)
+$sw = New-Object IO.StringWriter
+$doc.WriteTo($sw)
+[IO.File]::WriteAllText((Join-Path $pbi "model_script.tmdl"), $sw.ToString(), $utf8)
 Write-Host ("PBIP written: {0} tables, {1} relationships, {2} measures (TMDL round-trip OK: {3} tables)" -f `
   $model.Tables.Count, $model.Relationships.Count, $n, $check.Model.Tables.Count)

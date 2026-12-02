@@ -1,8 +1,8 @@
 # Test report
 
-Generated 2026-12-02 10:17 by `python python\run_tests.py` (SQL checks in `tests/etl_tests.sql`).
+Generated 2026-12-02 10:37 by `python python\run_tests.py` (SQL checks in `tests/etl_tests.sql`).
 
-**26 PASS, 1 WARN, 0 FAIL** - stage flights 1,658,259, fact flights 1,658,254, weather hours 66,948, error rows logged 13.
+**26 PASS, 1 WARN, 0 FAIL** - stage flights 1,658,259, fact flights 1,658,254, weather hours 66,948, error rows logged 15.
 
 | ID | Category | Check | Status | Observed | Expected | Note |
 |---|---|---|---|---|---|---|

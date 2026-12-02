@@ -11,6 +11,10 @@ measures are in the display folders of the `Flights` table (1 Volume, 2 Punctual
    - If a *preview feature* message about PBIP / TMDL appears: *File > Options and settings > Options >
      Preview features* → tick **Power BI Project (.pbip) save option** and **Store semantic model using TMDL format**,
      restart Desktop, open the file again.
+   - **Plan B** if the project does not open (error message): start Power BI Desktop with a blank report,
+     open the **TMDL view** (left bar, icon `</>`; if absent: *Options > Preview features > TMDL View*),
+     paste the whole content of `powerbi\model_script.tmdl`, click **Apply**: all tables, relationships,
+     hierarchies and measures are created. Then *Home > Refresh* and *File > Save as* `.pbix`.
 3. **Home > Refresh**. Credentials prompt for `localhost;mart`: choose **Windows > Use my current credentials**,
    then *Connect*. If an encryption warning appears, click *OK* (local server). Refresh takes ~1–2 min (1.66 M flights).
 4. Check in *Model view* that 15 tables and 12 relationships are present.

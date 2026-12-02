@@ -24,8 +24,11 @@ Deadline: **Sun 6 Dec 2026, 23:59** (Moodle: PDF ≤ 5 pages + GitHub/ZIP). Then
 - [x] Step 9 (draft) – `docs/findings.md` (6 questions, real numbers), `docs/documentation.md` → PDF (5 pages),
       diagrams, `docs/demo_script.md`, `scripts/make_zip.ps1`.
 
+- [x] SQL Agent job verified: runs as `NT Service\SQLSERVERAGENT`, succeeded (12 min incl. ML). The service
+      account cannot write files into the repo, so ML file artefacts (model file, plots) are skipped there;
+      all results go to the mart. Plan-B TMDL script for Power BI: `powerbi/model_script.tmdl`.
+
 ## Remaining
-- [ ] Verify the SQL Agent job runs under the Agent service account (running)
 - [ ] Power BI visuals + screenshots (you, with the guide) → rebuild PDF
 - [ ] Optional: full year 2024 – needs disk: only ~5.9 GB free (extend the EBS volume by +20 GB first)
 
