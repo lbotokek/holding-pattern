@@ -415,7 +415,10 @@ BEGIN
     FROM (SELECT DISTINCT airport_code FROM #hourly) a CROSS JOIN n;
 
     ;WITH filled AS (
-        SELECT g.airport_code, g.obs_hour_utc, h.*,
+        SELECT g.airport_code, g.obs_hour_utc, h.obs_utc, h.temperature_c, h.dewpoint_c, h.humidity_pct,
+               h.wind_dir_deg, h.wind_speed_kt, h.wind_speed_kmh, h.wind_gust_kt, h.visibility_mi,
+               h.visibility_km, h.precip_mm, h.pressure_hpa, h.ceiling_ft, h.flight_category,
+               h.has_thunderstorm, h.has_snow, h.has_rain, h.has_fog, h.has_freezing, h.wx_codes,
                CASE WHEN h.obs_hour_utc = g.obs_hour_utc THEN 0 ELSE 1 END AS is_filled_flag
         FROM #grid g
         CROSS APPLY (

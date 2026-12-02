@@ -1,0 +1,271 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/2/2026 8:57:41 AM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="EC2AMAZ-7IVC6MC"
+  DTS:CreatorName="EC2AMAZ-7IVC6MC\Administrator"
+  DTS:Description="Refreshes the mart aggregates for newly loaded months, then calls Python to train/score the delay model and detect anomalous days."
+  DTS:DTSID="{64286EA2-8287-41E2-AF1D-DB4708B3B5D2}"
+  DTS:EnableConfig="True"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="16.0.1000.6"
+  DTS:LocaleID="1033"
+  DTS:ObjectName="05_Aggregation_ML"
+  DTS:ProtectionLevel="0"
+  DTS:VersionGUID="{A5F29765-31DB-4579-A5CF-60F9F7831DA8}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[dwh]"
+      DTS:CreationName="OLEDB"
+      DTS:Description="SQL Server database dwh"
+      DTS:DTSID="{1F7371A4-538B-4CE9-B9EF-13D5A77442B9}"
+      DTS:ObjectName="dwh">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectRetryCount="1"
+          DTS:ConnectRetryInterval="5"
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=dwh;Provider=MSOLEDBSQL19.1;Integrated Security=SSPI;Use Encryption for Data=Optional;Auto Translate=False;Application Name=HoldingPattern-SSIS;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[mart]"
+      DTS:CreationName="OLEDB"
+      DTS:Description="SQL Server database mart"
+      DTS:DTSID="{821CDF7B-0043-420A-8FC1-2322EB030EC3}"
+      DTS:ObjectName="mart">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectRetryCount="1"
+          DTS:ConnectRetryInterval="5"
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=mart;Provider=MSOLEDBSQL19.1;Integrated Security=SSPI;Use Encryption for Data=Optional;Auto Translate=False;Application Name=HoldingPattern-SSIS;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Configurations>
+    <DTS:Configuration
+      DTS:ConfigurationString="RepoRoot"
+      DTS:ConfigurationVariable="\Package.Variables[User::RepoRoot].Properties[Value]"
+      DTS:CreationName=""
+      DTS:DTSID="{D46522FD-AFF5-473A-A2DB-C53CB8D6B1A7}"
+      DTS:ObjectName="Parent_RepoRoot" />
+    <DTS:Configuration
+      DTS:ConfigurationString="Year"
+      DTS:ConfigurationVariable="\Package.Variables[User::Year].Properties[Value]"
+      DTS:CreationName=""
+      DTS:DTSID="{A1E02EE5-D400-4270-8E5E-4BED57E0FC77}"
+      DTS:ObjectName="Parent_Year" />
+    <DTS:Configuration
+      DTS:ConfigurationString="HubList"
+      DTS:ConfigurationVariable="\Package.Variables[User::HubList].Properties[Value]"
+      DTS:CreationName=""
+      DTS:DTSID="{FB628CA1-518D-49B3-B90F-E6F8B4D9DB4C}"
+      DTS:ObjectName="Parent_HubList" />
+    <DTS:Configuration
+      DTS:ConfigurationString="ForceReload"
+      DTS:ConfigurationVariable="\Package.Variables[User::ForceReload].Properties[Value]"
+      DTS:CreationName=""
+      DTS:DTSID="{312E13E8-CCAF-42A9-8C17-D0065D313862}"
+      DTS:ObjectName="Parent_ForceReload" />
+    <DTS:Configuration
+      DTS:ConfigurationString="RunML"
+      DTS:ConfigurationVariable="\Package.Variables[User::RunML].Properties[Value]"
+      DTS:CreationName=""
+      DTS:DTSID="{C3A07045-E9F4-4C3D-A1F5-753D6D71F3B1}"
+      DTS:ObjectName="Parent_RunML" />
+    <DTS:Configuration
+      DTS:ConfigurationString="MasterAuditId"
+      DTS:ConfigurationVariable="\Package.Variables[User::MasterAuditId].Properties[Value]"
+      DTS:CreationName=""
+      DTS:DTSID="{1EAC383C-E22F-4BF5-94F9-21FFE9A053AB}"
+      DTS:ObjectName="Parent_MasterAuditId" />
+  </DTS:Configurations>
+  <DTS:Variables>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{D2744306-5773-4F9B-AB01-623FBC3F538A}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="AuditId">
+      <DTS:VariableValue
+        DTS:DataType="3">0</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{C5FF48E2-7EE8-415A-A0DB-DBCF62CBDB77}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="ForceReload">
+      <DTS:VariableValue
+        DTS:DataType="3">0</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{896C0370-A8F9-42E4-BA61-00FBD9EC7DDF}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="HubList">
+      <DTS:VariableValue
+        DTS:DataType="8">ATL,DFW,DEN,ORD,LAX,JFK,CLT,LAS,MCO,MIA,PHX,SEA,SFO,EWR,IAH,BOS,FLL,MSP,LGA,DTW,PHL,SLC,BWI,DCA,SAN,IAD,TPA,BNA,AUS,MDW</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{567B04E5-1283-4FD0-9F6D-8213FB6208B2}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="MasterAuditId">
+      <DTS:VariableValue
+        DTS:DataType="3">0</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{06E39BDD-4702-47A3-90AA-D8AC3860362F}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="RepoRoot">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\holding-pattern\holding-pattern</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{1430F6ED-6A87-4B52-BB05-6ECC415FDA4B}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="RunML">
+      <DTS:VariableValue
+        DTS:DataType="3">1</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{D036570F-12E6-4AB5-B3C9-5137A78A7C9C}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="Year">
+      <DTS:VariableValue
+        DTS:DataType="3">2024</DTS:VariableValue>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\EPT Detect anomalous days (Python)"
+      DTS:CreationName="Microsoft.ExecuteProcess"
+      DTS:DTSID="{5D9F29DC-0F9E-44D9-8D7E-A431E71F6E2A}"
+      DTS:ExecutableType="Microsoft.ExecuteProcess"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="EPT Detect anomalous days (Python)"
+      DTS:TaskContact="Execute Process Task;Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression
+        DTS:Name="Arguments">"python\\ml\\anomalies.py --parent-audit-id " + (DT_WSTR,12)@[User::MasterAuditId]</DTS:PropertyExpression>
+      <DTS:PropertyExpression
+        DTS:Name="WorkingDirectory">@[User::RepoRoot]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <ExecuteProcessData
+          Executable="C:\Program Files\Python312\python.exe"
+          Arguments="python\ml\anomalies.py --parent-audit-id 0"
+          WorkingDirectory="C:\holding-pattern\holding-pattern" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\EPT Train and score delay model (Python)"
+      DTS:CreationName="Microsoft.ExecuteProcess"
+      DTS:DTSID="{979E2F71-5F12-4B6E-80D0-264AE22F3EBF}"
+      DTS:ExecutableType="Microsoft.ExecuteProcess"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="EPT Train and score delay model (Python)"
+      DTS:TaskContact="Execute Process Task;Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression
+        DTS:Name="Arguments">"python\\ml\\train.py --parent-audit-id " + (DT_WSTR,12)@[User::MasterAuditId]</DTS:PropertyExpression>
+      <DTS:PropertyExpression
+        DTS:Name="WorkingDirectory">@[User::RepoRoot]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <ExecuteProcessData
+          Executable="C:\Program Files\Python312\python.exe"
+          Arguments="python\ml\train.py --parent-audit-id 0"
+          WorkingDirectory="C:\holding-pattern\holding-pattern" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\SQL Refresh mart aggregates"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:DTSID="{9AC4F980-5B97-425B-803A-40A7A85CC9A2}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="SQL Refresh mart aggregates"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression
+        DTS:Name="SqlStatementSource">"EXEC mart.usp_refresh_pending @parent_id = " + (DT_WSTR,12)@[User::MasterAuditId]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{821CDF7B-0043-420A-8FC1-2322EB030EC3}"
+          SQLTask:SqlStatementSource="EXEC mart.usp_refresh_pending @parent_id = 0" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{729780BB-CF2D-4DFC-B5B4-214D25CE982F\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{729780BB-CF2D-4DFC-B5B4-214D25CE982F}"
+      DTS:EvalOp="3"
+      DTS:Expression="@[User::RunML] == 1"
+      DTS:From="Package\SQL Refresh mart aggregates"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{729780BB-CF2D-4DFC-B5B4-214D25CE982F}"
+      DTS:To="Package\EPT Train and score delay model (Python)" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{F4FE830C-A413-456A-84F5-D97C0DF92682\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{F4FE830C-A413-456A-84F5-D97C0DF92682}"
+      DTS:From="Package\EPT Train and score delay model (Python)"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{F4FE830C-A413-456A-84F5-D97C0DF92682}"
+      DTS:To="Package\EPT Detect anomalous days (Python)" />
+  </DTS:PrecedenceConstraints>
+  <DTS:EventHandlers>
+    <DTS:EventHandler
+      DTS:refId="Package.EventHandlers[OnError]"
+      DTS:CreationName="OnError"
+      DTS:DTSID="{6F95958F-D8DF-4A28-BFA3-113E3FC67FE0}"
+      DTS:EventID="-1209819241"
+      DTS:EventName="OnError"
+      DTS:LocaleID="-1">
+      <DTS:Variables>
+        <DTS:Variable
+          DTS:CreationName=""
+          DTS:Description="The propagate property of the event"
+          DTS:DTSID="{26267078-148A-4270-953F-3ACCA731412F}"
+          DTS:IncludeInDebugDump="6789"
+          DTS:Namespace="System"
+          DTS:ObjectName="Propagate">
+          <DTS:VariableValue
+            DTS:DataType="11">-1</DTS:VariableValue>
+        </DTS:Variable>
+      </DTS:Variables>
+      <DTS:Executables>
+        <DTS:Executable
+          DTS:refId="Package.EventHandlers[OnError]\SQL Mark audit FAILED"
+          DTS:CreationName="Microsoft.ExecuteSQLTask"
+          DTS:DTSID="{821DCBF0-60E8-41C4-86F1-A1372CAE2DEF}"
+          DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="SQL Mark audit FAILED">
+          <DTS:Variables />
+          <DTS:PropertyExpression
+            DTS:Name="SqlStatementSource">"UPDATE etl.etl_audit_log SET status = 'FAILED', end_time = SYSDATETIME(), message = LEFT(N'" + REPLACE(@[System::ErrorDescription], "'", "''") + "', 2000) WHERE audit_id IN (" + (DT_WSTR,12)@[User::MasterAuditId] + ") AND status = 'RUNNING'"</DTS:PropertyExpression>
+          <DTS:ObjectData>
+            <SQLTask:SqlTaskData
+              SQLTask:Connection="{1F7371A4-538B-4CE9-B9EF-13D5A77442B9}"
+              SQLTask:SqlStatementSource="UPDATE etl.etl_audit_log SET status = 'FAILED', end_time = SYSDATETIME(), message = LEFT(N'', 2000) WHERE audit_id IN (0) AND status = 'RUNNING'" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+          </DTS:ObjectData>
+        </DTS:Executable>
+      </DTS:Executables>
+    </DTS:EventHandler>
+  </DTS:EventHandlers>
+</DTS:Executable>

@@ -1,4 +1,4 @@
-/* 06 - Fact load.
+﻿/* 06 - Fact load.
    etl.usp_prepare_flights : type, validate, convert local -> UTC, derive flags / cause /
                              aircraft rotation, match weather hours -> etl.flight_prepared.
                              Invalid rows -> etl.etl_error_rows.
@@ -116,14 +116,23 @@ BEGIN
         LEFT JOIN etl.tz_offset_hour od ON od.tz_windows = t.tz_origin AND od.local_hour = DATETRUNC(hour, t.dep_local)
         LEFT JOIN etl.tz_offset_hour oa ON oa.tz_windows = t.tz_dest AND oa.local_hour = DATETRUNC(hour, t.arr_local_same_day)
     ), v AS (
-        -- arrival on the next local day when it would otherwise precede the departure
+        -- BTS only gives the arrival clock time: the arrival day is the one (previous / same /
+        -- next local day) that makes the duration consistent with the scheduled elapsed time.
+        -- Handles overnight flights and date-line crossings (e.g. GUM -> HNL arrives "yesterday").
         SELECT u.*,
-               CASE WHEN u.arr_utc_same_day <= u.dep_utc
-                    THEN DATEADD(minute, -ISNULL(on2.utc_offset_min, 0), DATEADD(day, 1, u.arr_local_same_day))
-                    ELSE u.arr_utc_same_day END AS arr_utc
+               CASE WHEN u.sched_elapsed_min IS NOT NULL THEN
+                        CASE WHEN ROUND((u.sched_elapsed_min - DATEDIFF(minute, u.dep_utc, u.arr_utc_same_day)) / 1440.0, 0) > 1 THEN 1
+                             WHEN ROUND((u.sched_elapsed_min - DATEDIFF(minute, u.dep_utc, u.arr_utc_same_day)) / 1440.0, 0) < -1 THEN -1
+                             ELSE CAST(ROUND((u.sched_elapsed_min - DATEDIFF(minute, u.dep_utc, u.arr_utc_same_day)) / 1440.0, 0) AS int) END
+                    WHEN u.arr_utc_same_day <= u.dep_utc THEN 1 ELSE 0 END AS arr_day_shift
         FROM u
-        LEFT JOIN etl.tz_offset_hour on2 ON on2.tz_windows = u.tz_dest
-             AND on2.local_hour = DATETRUNC(hour, DATEADD(day, 1, u.arr_local_same_day))
+    ), v2 AS (
+        -- re-read the destination offset for the shifted local arrival (DST changes overnight)
+        SELECT v.*,
+               DATEADD(minute, -ISNULL(o2.utc_offset_min, 0), DATEADD(day, v.arr_day_shift, v.arr_local_same_day)) AS arr_utc
+        FROM v
+        LEFT JOIN etl.tz_offset_hour o2 ON o2.tz_windows = v.tz_dest
+             AND o2.local_hour = DATETRUNC(hour, DATEADD(day, v.arr_day_shift, v.arr_local_same_day))
     ), w AS (
         SELECT v.*,
                CASE WHEN v.is_cancelled = 1 THEN
@@ -131,7 +140,7 @@ BEGIN
                     WHEN v.is_diverted = 1 THEN 10
                     WHEN v.is_delayed15 = 1 THEN ISNULL(dom.k, 11)
                     ELSE 0 END AS delay_cause_key
-        FROM v
+        FROM v2 v
         OUTER APPLY (
             SELECT TOP (1) c.k FROM (VALUES (1, v.carrier_delay_min), (2, v.weather_delay_min), (3, v.nas_delay_min),
                                             (4, v.security_delay_min), (5, v.late_aircraft_delay_min)) c(k, m)
@@ -141,7 +150,7 @@ BEGIN
     INSERT etl.flight_prepared (
         flight_id, flight_date, date_key, carrier_code, flight_number, tail_number, origin_code, dest_code,
         sched_dep_time_key, sched_arr_time_key, sched_dep_local, sched_dep_utc, sched_arr_utc,
-        dep_weather_hour_utc, arr_weather_hour_utc, delay_cause_key,
+        dep_weather_hour_utc, arr_weather_hour_utc, dep_weather_key, arr_weather_key, delay_cause_key,
         dep_delay_min, arr_delay_min, taxi_out_min, taxi_in_min, air_time_min, sched_elapsed_min,
         actual_elapsed_min, distance_mi, carrier_delay_min, weather_delay_min, nas_delay_min,
         security_delay_min, late_aircraft_delay_min, is_dep_delayed15, is_delayed15, is_cancelled,
@@ -154,7 +163,8 @@ BEGIN
         CASE WHEN w.crs_dep = 2400 THEN 0 ELSE w.crs_dep END,
         CASE WHEN w.crs_arr = 2400 THEN 0 ELSE w.crs_arr END,
         w.dep_local, w.dep_utc, w.arr_utc,
-        DATETRUNC(hour, w.dep_utc), DATETRUNC(hour, w.arr_utc), w.delay_cause_key,
+        DATETRUNC(hour, w.dep_utc), DATETRUNC(hour, w.arr_utc),
+        ISNULL(wd.weather_key, -1), ISNULL(wa.weather_key, -1), w.delay_cause_key,
         w.dep_delay_min, w.arr_delay_min, w.taxi_out_min, w.taxi_in_min, w.air_time_min, w.sched_elapsed_min,
         w.actual_elapsed_min, w.distance_mi, w.carrier_delay_min, w.weather_delay_min, w.nas_delay_min,
         w.security_delay_min, w.late_aircraft_delay_min, w.is_dep_delayed15, w.is_delayed15, w.is_cancelled,
@@ -164,7 +174,10 @@ BEGIN
         CASE WHEN w.tail_number IS NOT NULL THEN
              DATEDIFF(minute, LAG(w.arr_utc) OVER (PARTITION BY w.tail_number, w.flight_date ORDER BY w.dep_utc), w.dep_utc) END,
         @audit_id, @year, @month
-    FROM w;
+    FROM w
+    -- weather at the departure hour (origin) and arrival hour (destination)
+    LEFT JOIN dw.dim_weather wd ON wd.airport_code = w.origin_code AND wd.obs_hour_utc = DATETRUNC(hour, w.dep_utc)
+    LEFT JOIN dw.dim_weather wa ON wa.airport_code = w.dest_code   AND wa.obs_hour_utc = DATETRUNC(hour, w.arr_utc);
     DECLARE @prepared int = @@ROWCOUNT;
 
     -- leg_of_day is NULL for unknown tails (ROW_NUMBER over the NULL partition is meaningless)
@@ -205,7 +218,7 @@ BEGIN
         is_dep_delayed15, is_delayed15, is_cancelled, is_diverted, leg_of_day, sched_turn_min,
         batch_id, source_year, source_month)
     SELECT p.flight_id, p.date_key, p.sched_dep_time_key, p.sched_arr_time_key, c.carrier_key, ao.airport_key,
-           ad.airport_key, ISNULL(ac.aircraft_key, -1), ISNULL(wd.weather_key, -1), ISNULL(wa.weather_key, -1),
+           ad.airport_key, ISNULL(ac.aircraft_key, -1), p.dep_weather_key, p.arr_weather_key,
            p.delay_cause_key, p.flight_number, NULLIF(p.tail_number, '?'), p.sched_dep_utc, p.sched_arr_utc,
            p.sched_dep_local, p.dep_delay_min, p.arr_delay_min, p.taxi_out_min, p.taxi_in_min, p.air_time_min,
            p.sched_elapsed_min, p.actual_elapsed_min, p.distance_mi, p.carrier_delay_min, p.weather_delay_min,
@@ -215,9 +228,7 @@ BEGIN
     JOIN dw.dim_carrier c  ON c.carrier_code = p.carrier_code
     JOIN dw.dim_airport ao ON ao.iata_code = p.origin_code
     JOIN dw.dim_airport ad ON ad.iata_code = p.dest_code
-    LEFT JOIN dw.dim_aircraft ac ON ac.tail_number = p.tail_number
-    LEFT JOIN dw.dim_weather wd ON wd.airport_code = p.origin_code AND wd.obs_hour_utc = p.dep_weather_hour_utc
-    LEFT JOIN dw.dim_weather wa ON wa.airport_code = p.dest_code AND wa.obs_hour_utc = p.arr_weather_hour_utc;
+    LEFT JOIN dw.dim_aircraft ac ON ac.tail_number = p.tail_number;
     DECLARE @inserted int = @@ROWCOUNT;
 
     IF @audit_id IS NOT NULL

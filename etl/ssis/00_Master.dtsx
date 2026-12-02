@@ -1,0 +1,364 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/2/2026 8:57:41 AM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="EC2AMAZ-7IVC6MC"
+  DTS:CreatorName="EC2AMAZ-7IVC6MC\Administrator"
+  DTS:Description="Master package: runs the five ETL packages in order and records the run in etl.etl_audit_log. Scheduled by SQL Server Agent."
+  DTS:DTSID="{29E62639-6FA4-44F0-9176-6190C736A7D8}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="16.0.1000.6"
+  DTS:LocaleID="1033"
+  DTS:ObjectName="00_Master"
+  DTS:ProtectionLevel="0"
+  DTS:VersionGUID="{04BA5951-D5D0-4DB0-805C-C279CD989692}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[dwh]"
+      DTS:CreationName="OLEDB"
+      DTS:Description="SQL Server database dwh"
+      DTS:DTSID="{1285A447-F85F-4ED9-971A-0378AB46E7C3}"
+      DTS:ObjectName="dwh">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectRetryCount="1"
+          DTS:ConnectRetryInterval="5"
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=dwh;Provider=MSOLEDBSQL19.1;Integrated Security=SSPI;Use Encryption for Data=Optional;Auto Translate=False;Application Name=HoldingPattern-SSIS;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[PKG 01_Flight_Ingestion]"
+      DTS:CreationName="FILE"
+      DTS:DTSID="{E55A84BE-3487-4802-B461-32CD0531D5CC}"
+      DTS:ObjectName="PKG 01_Flight_Ingestion">
+      <DTS:PropertyExpression
+        DTS:Name="ConnectionString">@[User::RepoRoot] + "\\etl\\ssis\\01_Flight_Ingestion.dtsx"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectionString="C:\holding-pattern\holding-pattern\etl\ssis\01_Flight_Ingestion.dtsx" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[PKG 02_Weather_Ingestion]"
+      DTS:CreationName="FILE"
+      DTS:DTSID="{4575EB20-ED1D-4EF8-88EE-36F232C0A063}"
+      DTS:ObjectName="PKG 02_Weather_Ingestion">
+      <DTS:PropertyExpression
+        DTS:Name="ConnectionString">@[User::RepoRoot] + "\\etl\\ssis\\02_Weather_Ingestion.dtsx"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectionString="C:\holding-pattern\holding-pattern\etl\ssis\02_Weather_Ingestion.dtsx" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[PKG 03_Reference_Dimensions]"
+      DTS:CreationName="FILE"
+      DTS:DTSID="{4FE221E8-9827-45D3-853D-07606A060D4F}"
+      DTS:ObjectName="PKG 03_Reference_Dimensions">
+      <DTS:PropertyExpression
+        DTS:Name="ConnectionString">@[User::RepoRoot] + "\\etl\\ssis\\03_Reference_Dimensions.dtsx"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectionString="C:\holding-pattern\holding-pattern\etl\ssis\03_Reference_Dimensions.dtsx" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[PKG 04_Fact_Load]"
+      DTS:CreationName="FILE"
+      DTS:DTSID="{FAAC49D2-5881-402E-A948-E8DF3ED679A3}"
+      DTS:ObjectName="PKG 04_Fact_Load">
+      <DTS:PropertyExpression
+        DTS:Name="ConnectionString">@[User::RepoRoot] + "\\etl\\ssis\\04_Fact_Load.dtsx"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectionString="C:\holding-pattern\holding-pattern\etl\ssis\04_Fact_Load.dtsx" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[PKG 05_Aggregation_ML]"
+      DTS:CreationName="FILE"
+      DTS:DTSID="{0228B8EE-BE0D-4789-9F38-DC70392B3049}"
+      DTS:ObjectName="PKG 05_Aggregation_ML">
+      <DTS:PropertyExpression
+        DTS:Name="ConnectionString">@[User::RepoRoot] + "\\etl\\ssis\\05_Aggregation_ML.dtsx"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectionString="C:\holding-pattern\holding-pattern\etl\ssis\05_Aggregation_ML.dtsx" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{F80C1CBD-CD7C-4871-946C-63DD5E8F665B}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="AuditId">
+      <DTS:VariableValue
+        DTS:DataType="3">0</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{986194C5-977E-4EB9-9139-D9B9FA3EFC44}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="ForceReload">
+      <DTS:VariableValue
+        DTS:DataType="3">0</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{699B5FAB-9F60-4CFF-8371-6935A9AE65C3}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="HubList">
+      <DTS:VariableValue
+        DTS:DataType="8">ATL,DFW,DEN,ORD,LAX,JFK,CLT,LAS,MCO,MIA,PHX,SEA,SFO,EWR,IAH,BOS,FLL,MSP,LGA,DTW,PHL,SLC,BWI,DCA,SAN,IAD,TPA,BNA,AUS,MDW</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{D9FDE627-AF86-4153-8AB5-D4050157345B}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="MasterAuditId">
+      <DTS:VariableValue
+        DTS:DataType="3">0</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{93BB67B7-89FE-46F3-8735-E36E1EC86AB9}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="RepoRoot">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\holding-pattern\holding-pattern</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{A7CB411F-E087-4970-8065-235D42E149B0}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="RunML">
+      <DTS:VariableValue
+        DTS:DataType="3">1</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{52206F76-3684-41B1-8842-A78AA27AC6D1}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="Year">
+      <DTS:VariableValue
+        DTS:DataType="3">2024</DTS:VariableValue>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\EPK 01_Flight_Ingestion"
+      DTS:CreationName="Microsoft.ExecutePackageTask"
+      DTS:DTSID="{C843E23C-9908-44B2-A52C-2283EDB16A9D}"
+      DTS:ExecutableType="Microsoft.ExecutePackageTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="EPK 01_Flight_Ingestion"
+      DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <Connection>{E55A84BE-3487-4802-B461-32CD0531D5CC}</Connection>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\EPK 02_Weather_Ingestion"
+      DTS:CreationName="Microsoft.ExecutePackageTask"
+      DTS:DTSID="{2A46CC87-7A8C-46A6-B940-8BE42BC2F916}"
+      DTS:ExecutableType="Microsoft.ExecutePackageTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="EPK 02_Weather_Ingestion"
+      DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <Connection>{4575EB20-ED1D-4EF8-88EE-36F232C0A063}</Connection>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\EPK 03_Reference_Dimensions"
+      DTS:CreationName="Microsoft.ExecutePackageTask"
+      DTS:DTSID="{1D790592-E6DE-4104-82DC-FF46A4D290D5}"
+      DTS:ExecutableType="Microsoft.ExecutePackageTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="EPK 03_Reference_Dimensions"
+      DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <Connection>{4FE221E8-9827-45D3-853D-07606A060D4F}</Connection>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\EPK 04_Fact_Load"
+      DTS:CreationName="Microsoft.ExecutePackageTask"
+      DTS:DTSID="{0E7F70CF-9D96-4E04-8FE2-13AF0D1B82E5}"
+      DTS:ExecutableType="Microsoft.ExecutePackageTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="EPK 04_Fact_Load"
+      DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <Connection>{FAAC49D2-5881-402E-A948-E8DF3ED679A3}</Connection>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\EPK 05_Aggregation_ML"
+      DTS:CreationName="Microsoft.ExecutePackageTask"
+      DTS:DTSID="{2492F7B6-7801-4F89-B2D2-6F4ABD389257}"
+      DTS:ExecutableType="Microsoft.ExecutePackageTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="EPK 05_Aggregation_ML"
+      DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <Connection>{0228B8EE-BE0D-4789-9F38-DC70392B3049}</Connection>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\SQL Master audit end"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:DTSID="{5490C9D2-32E7-42D8-91A9-526A77E47AB7}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="SQL Master audit end"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression
+        DTS:Name="SqlStatementSource">"EXEC etl.usp_audit_end @audit_id = " + (DT_WSTR,12)@[User::MasterAuditId] + ", @status = 'SUCCESS'"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{1285A447-F85F-4ED9-971A-0378AB46E7C3}"
+          SQLTask:SqlStatementSource="EXEC etl.usp_audit_end @audit_id = 0, @status = 'SUCCESS'" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\SQL Master audit start"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:DTSID="{77405E5E-0478-47BE-8BC4-06606AE5DD8A}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="SQL Master audit start"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression
+        DTS:Name="SqlStatementSource">"DECLARE @id int; EXEC etl.usp_audit_start N'Master', N'Master run " + (DT_WSTR,4)@[User::Year] + "', NULL, @id OUTPUT; SELECT @id AS audit_id;"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{1285A447-F85F-4ED9-971A-0378AB46E7C3}"
+          SQLTask:SqlStatementSource="DECLARE @id int; EXEC etl.usp_audit_start N'Master', N'Master run 2024', NULL, @id OUTPUT; SELECT @id AS audit_id;"
+          SQLTask:ResultType="ResultSetType_SingleRow" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+          <SQLTask:ResultBinding
+            SQLTask:ResultName="0"
+            SQLTask:DtsVariableName="User::MasterAuditId" />
+        </SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{27F2856F-C7B7-421E-AC8A-2CA1D7B5732C\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{27F2856F-C7B7-421E-AC8A-2CA1D7B5732C}"
+      DTS:From="Package\EPK 04_Fact_Load"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{27F2856F-C7B7-421E-AC8A-2CA1D7B5732C}"
+      DTS:To="Package\EPK 05_Aggregation_ML" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{4CC6931B-08BF-4223-BDCE-2F5961FC8426\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{4CC6931B-08BF-4223-BDCE-2F5961FC8426}"
+      DTS:From="Package\SQL Master audit start"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{4CC6931B-08BF-4223-BDCE-2F5961FC8426}"
+      DTS:To="Package\EPK 01_Flight_Ingestion" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{80A5162D-9C2A-4753-9A81-BF1B7E57BB2A\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{80A5162D-9C2A-4753-9A81-BF1B7E57BB2A}"
+      DTS:From="Package\EPK 02_Weather_Ingestion"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{80A5162D-9C2A-4753-9A81-BF1B7E57BB2A}"
+      DTS:To="Package\EPK 03_Reference_Dimensions" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{B641AD58-9D64-429E-9FD1-A999629515C0\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{B641AD58-9D64-429E-9FD1-A999629515C0}"
+      DTS:From="Package\EPK 03_Reference_Dimensions"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{B641AD58-9D64-429E-9FD1-A999629515C0}"
+      DTS:To="Package\EPK 04_Fact_Load" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{E262A82C-DBC5-45EA-AB65-96FCC7CD2EA7\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{E262A82C-DBC5-45EA-AB65-96FCC7CD2EA7}"
+      DTS:From="Package\EPK 01_Flight_Ingestion"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{E262A82C-DBC5-45EA-AB65-96FCC7CD2EA7}"
+      DTS:To="Package\EPK 02_Weather_Ingestion" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{F46CE7DE-0EB7-4A12-A97A-E6059EEA3E90\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{F46CE7DE-0EB7-4A12-A97A-E6059EEA3E90}"
+      DTS:From="Package\EPK 05_Aggregation_ML"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{F46CE7DE-0EB7-4A12-A97A-E6059EEA3E90}"
+      DTS:To="Package\SQL Master audit end" />
+  </DTS:PrecedenceConstraints>
+  <DTS:EventHandlers>
+    <DTS:EventHandler
+      DTS:refId="Package.EventHandlers[OnError]"
+      DTS:CreationName="OnError"
+      DTS:DTSID="{D07FE46B-B1CC-4DCA-B8A0-7AF52371FFC2}"
+      DTS:EventID="0"
+      DTS:EventName="OnError"
+      DTS:LocaleID="-1">
+      <DTS:Variables>
+        <DTS:Variable
+          DTS:CreationName=""
+          DTS:Description="The propagate property of the event"
+          DTS:DTSID="{F42D2731-EB9A-4368-B1CA-DDC843260C36}"
+          DTS:IncludeInDebugDump="6789"
+          DTS:Namespace="System"
+          DTS:ObjectName="Propagate">
+          <DTS:VariableValue
+            DTS:DataType="11">-1</DTS:VariableValue>
+        </DTS:Variable>
+      </DTS:Variables>
+      <DTS:Executables>
+        <DTS:Executable
+          DTS:refId="Package.EventHandlers[OnError]\SQL Mark audit FAILED"
+          DTS:CreationName="Microsoft.ExecuteSQLTask"
+          DTS:DTSID="{710D9077-7088-4C1F-936E-814251B04587}"
+          DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="SQL Mark audit FAILED">
+          <DTS:Variables />
+          <DTS:PropertyExpression
+            DTS:Name="SqlStatementSource">"UPDATE etl.etl_audit_log SET status = 'FAILED', end_time = SYSDATETIME(), message = LEFT(N'" + REPLACE(@[System::ErrorDescription], "'", "''") + "', 2000) WHERE audit_id IN (" + (DT_WSTR,12)@[User::MasterAuditId] + ") AND status = 'RUNNING'"</DTS:PropertyExpression>
+          <DTS:ObjectData>
+            <SQLTask:SqlTaskData
+              SQLTask:Connection="{1285A447-F85F-4ED9-971A-0378AB46E7C3}"
+              SQLTask:SqlStatementSource="UPDATE etl.etl_audit_log SET status = 'FAILED', end_time = SYSDATETIME(), message = LEFT(N'', 2000) WHERE audit_id IN (0) AND status = 'RUNNING'" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+          </DTS:ObjectData>
+        </DTS:Executable>
+      </DTS:Executables>
+    </DTS:EventHandler>
+  </DTS:EventHandlers>
+</DTS:Executable>

@@ -41,7 +41,9 @@ CREATE TABLE etl.file_load_log (
     period_month tinyint       NULL,
     row_count    int           NULL,
     audit_id     int           NULL,
-    loaded_at    datetime2(0)  NOT NULL CONSTRAINT df_file_load_loaded DEFAULT SYSDATETIME()
+    loaded_at    datetime2(0)  NOT NULL CONSTRAINT df_file_load_loaded DEFAULT SYSDATETIME(),
+    dwh_loaded_at     datetime2(0) NULL,           -- BTS: month loaded into dw.fact_flight
+    mart_refreshed_at datetime2(0) NULL            -- BTS: month aggregated into the mart
 );
 GO
 -------------------------------------------------------------------- audit procedures
@@ -51,7 +53,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
     INSERT etl.etl_audit_log (parent_id, package_name, step_name, status)
-    VALUES (@parent_id, @package_name, @step_name, 'RUNNING');
+    VALUES (NULLIF(@parent_id, 0), @package_name, @step_name, 'RUNNING');
     SET @audit_id = SCOPE_IDENTITY();
 END;
 GO

@@ -1,0 +1,2600 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/2/2026 8:57:40 AM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="EC2AMAZ-7IVC6MC"
+  DTS:CreatorName="EC2AMAZ-7IVC6MC\Administrator"
+  DTS:Description="Incremental load of the monthly BTS On-Time files into stage.stg.bts_flight (Foreach loop over files)."
+  DTS:DTSID="{125E67EF-F228-482B-B150-AEE4BC568BAA}"
+  DTS:EnableConfig="True"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="16.0.1000.6"
+  DTS:LocaleID="1033"
+  DTS:ObjectName="01_Flight_Ingestion"
+  DTS:ProtectionLevel="0"
+  DTS:VersionGUID="{8F3A4369-699E-4132-ADF1-4DF0BF43485D}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[dwh]"
+      DTS:CreationName="OLEDB"
+      DTS:Description="SQL Server database dwh"
+      DTS:DTSID="{E74EE2C4-01A6-406B-88D5-BB7B2B255AA3}"
+      DTS:ObjectName="dwh">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectRetryCount="1"
+          DTS:ConnectRetryInterval="5"
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=dwh;Provider=MSOLEDBSQL19.1;Integrated Security=SSPI;Use Encryption for Data=Optional;Auto Translate=False;Application Name=HoldingPattern-SSIS;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[FF BTS monthly file]"
+      DTS:CreationName="FLATFILE"
+      DTS:DTSID="{3553ADB0-E6AE-4951-8B2A-145CD1459F52}"
+      DTS:ObjectName="FF BTS monthly file">
+      <DTS:PropertyExpression
+        DTS:Name="ConnectionString">@[User::FilePath]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:Format="Delimited"
+          DTS:LocaleID="1033"
+          DTS:HeaderRowDelimiter="_x000D__x000A_"
+          DTS:ColumnNamesInFirstDataRow="True"
+          DTS:RowDelimiter=""
+          DTS:TextQualifier="_x0022_"
+          DTS:CodePage="65001"
+          DTS:ConnectionString="C:\holding-pattern\holding-pattern\data\raw\bts\flights_2024_01.csv">
+          <DTS:FlatFileColumns>
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="4"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="Year"
+              DTS:DTSID="{9528BCAB-1611-4B62-A487-C26BD2E6A44A}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="2"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="Month"
+              DTS:DTSID="{9BA4A01F-DD38-4CE4-8C6E-18FC3EBCA11D}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="2"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="DayofMonth"
+              DTS:DTSID="{C23DA9C5-07C8-4E13-ABDC-3D3FC5CEB5B7}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="1"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="DayOfWeek"
+              DTS:DTSID="{9132EB2D-52CB-4EEE-86C9-FDA2866E2D08}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="10"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="FlightDate"
+              DTS:DTSID="{1F9250E4-8708-4391-8506-031A0F2AED26}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="3"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="Reporting_Airline"
+              DTS:DTSID="{F6347C04-A13A-41D9-988A-CBB9D514FBA6}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="10"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="Tail_Number"
+              DTS:DTSID="{2BA4A008-DB64-4B6E-B1A0-64E79171FC5D}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="6"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="Flight_Number_Reporting_Airline"
+              DTS:DTSID="{B7DCE3A1-D599-4849-B1C9-E9D13DE2F900}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="5"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="Origin"
+              DTS:DTSID="{F17970BE-E92F-40FF-B8E5-21D6182B1B8B}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="120"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="OriginCityName"
+              DTS:DTSID="{188E0F58-EBB3-455E-9872-8CACDFC2688A}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="2"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="OriginState"
+              DTS:DTSID="{DB065C2F-478E-4E40-B610-06034B347592}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="5"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="Dest"
+              DTS:DTSID="{6AD10B3C-9F32-4C14-8467-AF028AD41854}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="120"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="DestCityName"
+              DTS:DTSID="{A4DBDE5F-D31E-4D10-A917-A0971794BD3D}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="2"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="DestState"
+              DTS:DTSID="{11B053C6-E3C7-404B-B378-F66687D24E18}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="4"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="CRSDepTime"
+              DTS:DTSID="{177170A9-6B0F-40A3-9060-4B791E33800A}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="4"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="DepTime"
+              DTS:DTSID="{541F247B-9C76-45A4-8AE5-04483673E329}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="16"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="DepDelay"
+              DTS:DTSID="{724B8CD2-AC14-4549-A3EA-2BEB5E00339E}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="16"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="DepDelayMinutes"
+              DTS:DTSID="{9F5D8A8C-BA60-455E-85E6-52A67A7BAFD1}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="16"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="DepDel15"
+              DTS:DTSID="{58A3A45B-F4AA-4E6E-8F0B-B08488387608}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="16"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="TaxiOut"
+              DTS:DTSID="{90608A73-BB72-4EB2-913B-A1AE4F14C36A}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="4"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="WheelsOff"
+              DTS:DTSID="{FF4B6359-30EA-438E-9DD8-E3672611CC24}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="4"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="WheelsOn"
+              DTS:DTSID="{B26DBB60-EB24-418C-B257-25AB70B04CAD}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="16"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="TaxiIn"
+              DTS:DTSID="{91F28B52-B218-4B20-951A-2F02E01860C5}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="4"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="CRSArrTime"
+              DTS:DTSID="{8732D6F1-816E-4124-854A-9B8A9AE12047}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="4"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="ArrTime"
+              DTS:DTSID="{52C71AD6-A91C-4CE4-B10E-CD57EE4FFF58}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="16"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="ArrDelay"
+              DTS:DTSID="{6B53D089-7E15-449C-A40C-C78E3E02812D}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="16"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="ArrDelayMinutes"
+              DTS:DTSID="{81128581-868A-4F79-8779-9740E5C4C703}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="16"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="ArrDel15"
+              DTS:DTSID="{D88C70A9-9CED-447C-BA6F-A065BCFA2764}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="16"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="Cancelled"
+              DTS:DTSID="{1143254D-6A11-49C4-B4B2-54AC9196D2F4}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="1"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="CancellationCode"
+              DTS:DTSID="{865CA33D-0D09-467D-A97E-5D28B141EAB1}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="16"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="Diverted"
+              DTS:DTSID="{6FC895CF-9C85-4C8F-B5DF-AF25F66278F3}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="16"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="CRSElapsedTime"
+              DTS:DTSID="{7EAEADBB-F99E-4B17-9959-74724A92C84B}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="16"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="ActualElapsedTime"
+              DTS:DTSID="{D00583C9-EAAD-45C7-A698-AA2296520711}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="16"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="AirTime"
+              DTS:DTSID="{BD195B6E-5DDB-4849-A24A-0AA1C7A77244}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="16"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="Distance"
+              DTS:DTSID="{3D695D05-EB97-4B28-987C-03BBCCC69149}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="16"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="CarrierDelay"
+              DTS:DTSID="{2CF1BDA3-1D96-4739-80C8-3A303B8A4632}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="16"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="WeatherDelay"
+              DTS:DTSID="{2E5CDE63-5668-4BA1-AC7D-36A472103B3F}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="16"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="NASDelay"
+              DTS:DTSID="{C3CB6F1A-318D-4EEE-9E2B-C9CD377BC905}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x002C_"
+              DTS:MaximumWidth="16"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="SecurityDelay"
+              DTS:DTSID="{992B684C-FFA6-4B7D-8687-052471DE7726}"
+              DTS:CreationName="" />
+            <DTS:FlatFileColumn
+              DTS:ColumnType="Delimited"
+              DTS:ColumnDelimiter="_x000D__x000A_"
+              DTS:MaximumWidth="16"
+              DTS:DataType="130"
+              DTS:TextQualified="True"
+              DTS:ObjectName="LateAircraftDelay"
+              DTS:DTSID="{79466AAC-1985-41F2-8D1E-C633A2BE6135}"
+              DTS:CreationName="" />
+          </DTS:FlatFileColumns>
+        </DTS:ConnectionManager>
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[stage]"
+      DTS:CreationName="OLEDB"
+      DTS:Description="SQL Server database stage"
+      DTS:DTSID="{C09BA017-3DD0-4FB0-8D4E-57A87FBAA802}"
+      DTS:ObjectName="stage">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectRetryCount="1"
+          DTS:ConnectRetryInterval="5"
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=stage;Provider=MSOLEDBSQL19.1;Integrated Security=SSPI;Use Encryption for Data=Optional;Auto Translate=False;Application Name=HoldingPattern-SSIS;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Configurations>
+    <DTS:Configuration
+      DTS:ConfigurationString="RepoRoot"
+      DTS:ConfigurationVariable="\Package.Variables[User::RepoRoot].Properties[Value]"
+      DTS:CreationName=""
+      DTS:DTSID="{1F380036-4F15-4169-A6F8-DC4E99338B56}"
+      DTS:ObjectName="Parent_RepoRoot" />
+    <DTS:Configuration
+      DTS:ConfigurationString="Year"
+      DTS:ConfigurationVariable="\Package.Variables[User::Year].Properties[Value]"
+      DTS:CreationName=""
+      DTS:DTSID="{C37F3733-4748-4713-9C15-498BFE60A3FB}"
+      DTS:ObjectName="Parent_Year" />
+    <DTS:Configuration
+      DTS:ConfigurationString="HubList"
+      DTS:ConfigurationVariable="\Package.Variables[User::HubList].Properties[Value]"
+      DTS:CreationName=""
+      DTS:DTSID="{35A52395-A311-4111-9296-BFCC583E6A11}"
+      DTS:ObjectName="Parent_HubList" />
+    <DTS:Configuration
+      DTS:ConfigurationString="ForceReload"
+      DTS:ConfigurationVariable="\Package.Variables[User::ForceReload].Properties[Value]"
+      DTS:CreationName=""
+      DTS:DTSID="{C13AD7D0-9785-4130-8AB6-8F19B9BAFC94}"
+      DTS:ObjectName="Parent_ForceReload" />
+    <DTS:Configuration
+      DTS:ConfigurationString="RunML"
+      DTS:ConfigurationVariable="\Package.Variables[User::RunML].Properties[Value]"
+      DTS:CreationName=""
+      DTS:DTSID="{85FD757D-8DD5-4D07-B5F3-1F831ACBAF63}"
+      DTS:ObjectName="Parent_RunML" />
+    <DTS:Configuration
+      DTS:ConfigurationString="MasterAuditId"
+      DTS:ConfigurationVariable="\Package.Variables[User::MasterAuditId].Properties[Value]"
+      DTS:CreationName=""
+      DTS:DTSID="{3E175512-8E68-411D-9E2F-EEF651D91A34}"
+      DTS:ObjectName="Parent_MasterAuditId" />
+  </DTS:Configurations>
+  <DTS:Variables>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{AE203DDD-0613-48BB-AB05-579725C89334}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="AuditId">
+      <DTS:VariableValue
+        DTS:DataType="3">0</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{6925C211-B510-4D77-8B18-817C9D3F963D}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="FileName">
+      <DTS:VariableValue
+        DTS:DataType="8">flights_2024_01.csv</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{79F17257-5518-45E2-B63F-EB2157DFC9BC}"
+      DTS:EvaluateAsExpression="True"
+      DTS:Expression="@[User::SourceDir] + &quot;\\&quot; + @[User::FileName]"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="FilePath">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\holding-pattern\holding-pattern\data\raw\bts\flights_2024_01.csv</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{2D4FCC2F-129A-4098-9760-AB19F8FC7C5C}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="ForceReload">
+      <DTS:VariableValue
+        DTS:DataType="3">0</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{62BAC924-761C-477E-9D56-DD5549515AFB}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="HubList">
+      <DTS:VariableValue
+        DTS:DataType="8">ATL,DFW,DEN,ORD,LAX,JFK,CLT,LAS,MCO,MIA,PHX,SEA,SFO,EWR,IAH,BOS,FLL,MSP,LGA,DTW,PHL,SLC,BWI,DCA,SAN,IAD,TPA,BNA,AUS,MDW</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{DCBC7494-34E6-4FA2-A147-5C913A979C48}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="MasterAuditId">
+      <DTS:VariableValue
+        DTS:DataType="3">0</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{361F9AB1-35A8-4770-A1E6-1D67BCC7D435}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="RepoRoot">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\holding-pattern\holding-pattern</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{C462BD5F-FE9E-460D-BF1B-6AA806BB89D4}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="RowsLoaded">
+      <DTS:VariableValue
+        DTS:DataType="3">0</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{7EACDCB1-3170-480A-8FFA-31A4D17AA7B9}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="RunML">
+      <DTS:VariableValue
+        DTS:DataType="3">1</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{A7CE756A-2E49-4643-9CF5-E1780E5A8078}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="Skip">
+      <DTS:VariableValue
+        DTS:DataType="3">0</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{700B5D38-E24F-42A0-BD90-AFD6C01F2774}"
+      DTS:EvaluateAsExpression="True"
+      DTS:Expression="@[User::RepoRoot] + &quot;\\data\\raw\\bts&quot;"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="SourceDir">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\holding-pattern\holding-pattern\data\raw\bts</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{FE129097-8B36-4580-9500-7A0099ED8314}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="Year">
+      <DTS:VariableValue
+        DTS:DataType="3">2024</DTS:VariableValue>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\FEL Monthly BTS files"
+      DTS:CreationName="STOCK:FOREACHLOOP"
+      DTS:DTSID="{84A3E2A2-1DEC-4567-9944-9DD4905B1048}"
+      DTS:ExecutableType="STOCK:FOREACHLOOP"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="FEL Monthly BTS files">
+      <DTS:ForEachEnumerator
+        DTS:CreationName="Microsoft.ForEachFileEnumerator"
+        DTS:DTSID="{3ECDD371-D885-4BA0-8C8E-393654EE9E1E}"
+        DTS:ObjectName="{3ECDD371-D885-4BA0-8C8E-393654EE9E1E}">
+        <DTS:PropertyExpression
+          DTS:Name="Directory">@[User::SourceDir]</DTS:PropertyExpression>
+        <DTS:PropertyExpression
+          DTS:Name="FileSpec">"flights_" + (DT_WSTR,4)@[User::Year] + "_*.csv"</DTS:PropertyExpression>
+        <DTS:ObjectData>
+          <ForEachFileEnumeratorProperties>
+            <FEFEProperty
+              Folder="C:\holding-pattern\holding-pattern\data\raw\bts" />
+            <FEFEProperty
+              FileSpec="flights_2024_*.csv" />
+            <FEFEProperty
+              FileNameRetrievalType="1" />
+            <FEFEProperty
+              Recurse="0" />
+          </ForEachFileEnumeratorProperties>
+        </DTS:ObjectData>
+      </DTS:ForEachEnumerator>
+      <DTS:Variables />
+      <DTS:Executables>
+        <DTS:Executable
+          DTS:refId="Package\FEL Monthly BTS files\DFT Stage BTS file"
+          DTS:CreationName="Microsoft.Pipeline"
+          DTS:DelayValidation="True"
+          DTS:DTSID="{816040C6-F23D-4832-A29F-58954F484CE3}"
+          DTS:ExecutableType="Microsoft.Pipeline"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="DFT Stage BTS file"
+          DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+          <DTS:Variables />
+          <DTS:ObjectData>
+            <pipeline
+              defaultBufferMaxRows="20000"
+              version="1">
+              <components>
+                <component
+                  refId="Package\FEL Monthly BTS files\DFT Stage BTS file\CNT Rows staged"
+                  componentClassID="Microsoft.RowCount"
+                  contactInfo="Row Count;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0"
+                  description="Counts rows as they pass through a data flow. For example, use the number of rows processed to determine whether or not to perform cleanup operations, or update text in an e-mail message to communicate processing status."
+                  name="CNT Rows staged">
+                  <properties>
+                    <property
+                      dataType="System.String"
+                      description="Specifies the variable to hold the row count."
+                      name="VariableName">User::RowsLoaded</property>
+                  </properties>
+                  <inputs>
+                    <input
+                      refId="Package\FEL Monthly BTS files\DFT Stage BTS file\CNT Rows staged.Inputs[Row Count Input 1]"
+                      hasSideEffects="true"
+                      name="Row Count Input 1">
+                      <externalMetadataColumns />
+                    </input>
+                  </inputs>
+                  <outputs>
+                    <output
+                      refId="Package\FEL Monthly BTS files\DFT Stage BTS file\CNT Rows staged.Outputs[Row Count Output 1]"
+                      name="Row Count Output 1"
+                      synchronousInputId="Package\FEL Monthly BTS files\DFT Stage BTS file\CNT Rows staged.Inputs[Row Count Input 1]">
+                      <externalMetadataColumns />
+                    </output>
+                  </outputs>
+                </component>
+                <component
+                  refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DER Add lineage"
+                  componentClassID="Microsoft.DerivedColumn"
+                  contactInfo="Derived Column;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0"
+                  description="Creates new column values by applying expressions to transformation input columns. Create new columns or overwrite existing ones. For example, concatenate the values from the 'first name' and 'last name' column to make a 'full name' column."
+                  name="DER Add lineage"
+                  usesDispositions="true">
+                  <inputs>
+                    <input
+                      refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DER Add lineage.Inputs[Derived Column Input]"
+                      description="Input to the Derived Column Transformation"
+                      name="Derived Column Input">
+                      <externalMetadataColumns />
+                    </input>
+                  </inputs>
+                  <outputs>
+                    <output
+                      refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DER Add lineage.Outputs[Derived Column Output]"
+                      description="Default Output of the Derived Column Transformation"
+                      exclusionGroup="1"
+                      name="Derived Column Output"
+                      synchronousInputId="Package\FEL Monthly BTS files\DFT Stage BTS file\DER Add lineage.Inputs[Derived Column Input]">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DER Add lineage.Outputs[Derived Column Output].Columns[source_file]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Computation"
+                          errorRowDisposition="FailComponent"
+                          length="260"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\DER Add lineage.Outputs[Derived Column Output].Columns[source_file]"
+                          name="source_file"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              containsID="true"
+                              dataType="System.String"
+                              description="Derived Column Expression"
+                              name="Expression">@[User::FileName]</property>
+                            <property
+                              containsID="true"
+                              dataType="System.String"
+                              description="Derived Column Friendly Expression"
+                              expressionType="Notify"
+                              name="FriendlyExpression">@[User::FileName]</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DER Add lineage.Outputs[Derived Column Output].Columns[batch_id]"
+                          dataType="i4"
+                          errorOrTruncationOperation="Computation"
+                          errorRowDisposition="FailComponent"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\DER Add lineage.Outputs[Derived Column Output].Columns[batch_id]"
+                          name="batch_id"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              containsID="true"
+                              dataType="System.String"
+                              description="Derived Column Expression"
+                              name="Expression">@[User::AuditId]</property>
+                            <property
+                              containsID="true"
+                              dataType="System.String"
+                              description="Derived Column Friendly Expression"
+                              expressionType="Notify"
+                              name="FriendlyExpression">@[User::AuditId]</property>
+                          </properties>
+                        </outputColumn>
+                      </outputColumns>
+                      <externalMetadataColumns />
+                    </output>
+                    <output
+                      refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DER Add lineage.Outputs[Derived Column Error Output]"
+                      description="Error Output of the Derived Column Transformation"
+                      exclusionGroup="1"
+                      isErrorOut="true"
+                      name="Derived Column Error Output"
+                      synchronousInputId="Package\FEL Monthly BTS files\DFT Stage BTS file\DER Add lineage.Inputs[Derived Column Input]">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DER Add lineage.Outputs[Derived Column Error Output].Columns[ErrorCode]"
+                          dataType="i4"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\DER Add lineage.Outputs[Derived Column Error Output].Columns[ErrorCode]"
+                          name="ErrorCode"
+                          specialFlags="1" />
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DER Add lineage.Outputs[Derived Column Error Output].Columns[ErrorColumn]"
+                          dataType="i4"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\DER Add lineage.Outputs[Derived Column Error Output].Columns[ErrorColumn]"
+                          name="ErrorColumn"
+                          specialFlags="2" />
+                      </outputColumns>
+                      <externalMetadataColumns />
+                    </output>
+                  </outputs>
+                </component>
+                <component
+                  refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight"
+                  componentClassID="Microsoft.OLEDBDestination"
+                  contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4"
+                  description="OLE DB Destination"
+                  name="DST stg_bts_flight"
+                  usesDispositions="true"
+                  version="4">
+                  <properties>
+                    <property
+                      dataType="System.Int32"
+                      description="The number of seconds before a command times out.  A value of 0 indicates an infinite time-out."
+                      name="CommandTimeout">0</property>
+                    <property
+                      dataType="System.String"
+                      description="Specifies the name of the database object used to open a rowset."
+                      name="OpenRowset">[stg].[bts_flight]</property>
+                    <property
+                      dataType="System.String"
+                      description="Specifies the variable that contains the name of the database object used to open a rowset."
+                      name="OpenRowsetVariable"></property>
+                    <property
+                      dataType="System.String"
+                      description="The SQL command to be executed."
+                      name="SqlCommand"
+                      UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                    <property
+                      dataType="System.Int32"
+                      description="Specifies the column code page to use when code page information is unavailable from the data source."
+                      name="DefaultCodePage">1252</property>
+                    <property
+                      dataType="System.Boolean"
+                      description="Forces the use of the DefaultCodePage property value when describing character data."
+                      name="AlwaysUseDefaultCodePage">false</property>
+                    <property
+                      dataType="System.Int32"
+                      description="Specifies the mode used to access the database."
+                      name="AccessMode"
+                      typeConverter="AccessMode">3</property>
+                    <property
+                      dataType="System.Boolean"
+                      description="Indicates whether the values supplied for identity columns will be copied to the destination. If false, values for identity columns will be auto-generated at the destination. Applies only if fast load is turned on."
+                      name="FastLoadKeepIdentity">false</property>
+                    <property
+                      dataType="System.Boolean"
+                      description="Indicates whether the columns containing null will have null inserted in the destination. If false, columns containing null will have their default values inserted at the destination. Applies only if fast load is turned on."
+                      name="FastLoadKeepNulls">false</property>
+                    <property
+                      dataType="System.String"
+                      description="Specifies options to be used with fast load.  Applies only if fast load is turned on."
+                      name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+                    <property
+                      dataType="System.Int32"
+                      description="Specifies when commits are issued during data insertion.  A value of 0 specifies that one commit will be issued at the end of data insertion.  Applies only if fast load is turned on."
+                      name="FastLoadMaxInsertCommitSize">2147483647</property>
+                  </properties>
+                  <connections>
+                    <connection
+                      refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Connections[OleDbConnection]"
+                      connectionManagerID="Package.ConnectionManagers[stage]"
+                      connectionManagerRefId="Package.ConnectionManagers[stage]"
+                      description="The OLE DB runtime connection used to access the database."
+                      name="OleDbConnection" />
+                  </connections>
+                  <inputs>
+                    <input
+                      refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input]"
+                      errorOrTruncationOperation="Insert"
+                      errorRowDisposition="FailComponent"
+                      hasSideEffects="true"
+                      name="OLE DB Destination Input">
+                      <inputColumns>
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[Year]"
+                          cachedDataType="wstr"
+                          cachedLength="4"
+                          cachedName="Year"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[Year]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Year]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[Month]"
+                          cachedDataType="wstr"
+                          cachedLength="2"
+                          cachedName="Month"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[Month]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Month]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[DayofMonth]"
+                          cachedDataType="wstr"
+                          cachedLength="2"
+                          cachedName="DayofMonth"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[DayofMonth]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DayofMonth]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[DayOfWeek]"
+                          cachedDataType="wstr"
+                          cachedLength="1"
+                          cachedName="DayOfWeek"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[DayOfWeek]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DayOfWeek]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[FlightDate]"
+                          cachedDataType="wstr"
+                          cachedLength="10"
+                          cachedName="FlightDate"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[FlightDate]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[FlightDate]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[Reporting_Airline]"
+                          cachedDataType="wstr"
+                          cachedLength="3"
+                          cachedName="Reporting_Airline"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[Reporting_Airline]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Reporting_Airline]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[Tail_Number]"
+                          cachedDataType="wstr"
+                          cachedLength="10"
+                          cachedName="Tail_Number"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[Tail_Number]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Tail_Number]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[Flight_Number_Reporting_Airline]"
+                          cachedDataType="wstr"
+                          cachedLength="6"
+                          cachedName="Flight_Number_Reporting_Airline"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[Flight_Number_Reporting_Airline]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Flight_Number_Reporting_Airline]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[Origin]"
+                          cachedDataType="wstr"
+                          cachedLength="5"
+                          cachedName="Origin"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[Origin]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Origin]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[OriginCityName]"
+                          cachedDataType="wstr"
+                          cachedLength="120"
+                          cachedName="OriginCityName"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[OriginCityName]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[OriginCityName]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[OriginState]"
+                          cachedDataType="wstr"
+                          cachedLength="2"
+                          cachedName="OriginState"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[OriginState]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[OriginState]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[Dest]"
+                          cachedDataType="wstr"
+                          cachedLength="5"
+                          cachedName="Dest"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[Dest]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Dest]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[DestCityName]"
+                          cachedDataType="wstr"
+                          cachedLength="120"
+                          cachedName="DestCityName"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[DestCityName]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DestCityName]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[DestState]"
+                          cachedDataType="wstr"
+                          cachedLength="2"
+                          cachedName="DestState"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[DestState]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DestState]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[CRSDepTime]"
+                          cachedDataType="wstr"
+                          cachedLength="4"
+                          cachedName="CRSDepTime"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[CRSDepTime]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[CRSDepTime]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[DepTime]"
+                          cachedDataType="wstr"
+                          cachedLength="4"
+                          cachedName="DepTime"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[DepTime]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DepTime]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[DepDelay]"
+                          cachedDataType="wstr"
+                          cachedLength="16"
+                          cachedName="DepDelay"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[DepDelay]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DepDelay]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[DepDelayMinutes]"
+                          cachedDataType="wstr"
+                          cachedLength="16"
+                          cachedName="DepDelayMinutes"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[DepDelayMinutes]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DepDelayMinutes]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[DepDel15]"
+                          cachedDataType="wstr"
+                          cachedLength="16"
+                          cachedName="DepDel15"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[DepDel15]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DepDel15]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[TaxiOut]"
+                          cachedDataType="wstr"
+                          cachedLength="16"
+                          cachedName="TaxiOut"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[TaxiOut]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[TaxiOut]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[WheelsOff]"
+                          cachedDataType="wstr"
+                          cachedLength="4"
+                          cachedName="WheelsOff"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[WheelsOff]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[WheelsOff]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[WheelsOn]"
+                          cachedDataType="wstr"
+                          cachedLength="4"
+                          cachedName="WheelsOn"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[WheelsOn]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[WheelsOn]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[TaxiIn]"
+                          cachedDataType="wstr"
+                          cachedLength="16"
+                          cachedName="TaxiIn"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[TaxiIn]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[TaxiIn]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[CRSArrTime]"
+                          cachedDataType="wstr"
+                          cachedLength="4"
+                          cachedName="CRSArrTime"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[CRSArrTime]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[CRSArrTime]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[ArrTime]"
+                          cachedDataType="wstr"
+                          cachedLength="4"
+                          cachedName="ArrTime"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[ArrTime]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[ArrTime]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[ArrDelay]"
+                          cachedDataType="wstr"
+                          cachedLength="16"
+                          cachedName="ArrDelay"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[ArrDelay]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[ArrDelay]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[ArrDelayMinutes]"
+                          cachedDataType="wstr"
+                          cachedLength="16"
+                          cachedName="ArrDelayMinutes"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[ArrDelayMinutes]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[ArrDelayMinutes]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[ArrDel15]"
+                          cachedDataType="wstr"
+                          cachedLength="16"
+                          cachedName="ArrDel15"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[ArrDel15]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[ArrDel15]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[Cancelled]"
+                          cachedDataType="wstr"
+                          cachedLength="16"
+                          cachedName="Cancelled"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[Cancelled]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Cancelled]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[CancellationCode]"
+                          cachedDataType="wstr"
+                          cachedLength="1"
+                          cachedName="CancellationCode"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[CancellationCode]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[CancellationCode]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[Diverted]"
+                          cachedDataType="wstr"
+                          cachedLength="16"
+                          cachedName="Diverted"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[Diverted]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Diverted]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[CRSElapsedTime]"
+                          cachedDataType="wstr"
+                          cachedLength="16"
+                          cachedName="CRSElapsedTime"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[CRSElapsedTime]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[CRSElapsedTime]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[ActualElapsedTime]"
+                          cachedDataType="wstr"
+                          cachedLength="16"
+                          cachedName="ActualElapsedTime"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[ActualElapsedTime]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[ActualElapsedTime]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[AirTime]"
+                          cachedDataType="wstr"
+                          cachedLength="16"
+                          cachedName="AirTime"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[AirTime]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[AirTime]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[Distance]"
+                          cachedDataType="wstr"
+                          cachedLength="16"
+                          cachedName="Distance"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[Distance]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Distance]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[CarrierDelay]"
+                          cachedDataType="wstr"
+                          cachedLength="16"
+                          cachedName="CarrierDelay"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[CarrierDelay]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[CarrierDelay]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[WeatherDelay]"
+                          cachedDataType="wstr"
+                          cachedLength="16"
+                          cachedName="WeatherDelay"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[WeatherDelay]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[WeatherDelay]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[NASDelay]"
+                          cachedDataType="wstr"
+                          cachedLength="16"
+                          cachedName="NASDelay"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[NASDelay]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[NASDelay]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[SecurityDelay]"
+                          cachedDataType="wstr"
+                          cachedLength="16"
+                          cachedName="SecurityDelay"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[SecurityDelay]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[SecurityDelay]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[LateAircraftDelay]"
+                          cachedDataType="wstr"
+                          cachedLength="16"
+                          cachedName="LateAircraftDelay"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[LateAircraftDelay]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[LateAircraftDelay]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[source_file]"
+                          cachedDataType="wstr"
+                          cachedLength="260"
+                          cachedName="source_file"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[source_file]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\DER Add lineage.Outputs[Derived Column Output].Columns[source_file]" />
+                        <inputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].Columns[batch_id]"
+                          cachedDataType="i4"
+                          cachedName="batch_id"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[batch_id]"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\DER Add lineage.Outputs[Derived Column Output].Columns[batch_id]" />
+                      </inputColumns>
+                      <externalMetadataColumns
+                        isUsed="True">
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[Year]"
+                          dataType="wstr"
+                          length="4"
+                          name="Year" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[Month]"
+                          dataType="wstr"
+                          length="2"
+                          name="Month" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[DayofMonth]"
+                          dataType="wstr"
+                          length="2"
+                          name="DayofMonth" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[DayOfWeek]"
+                          dataType="wstr"
+                          length="1"
+                          name="DayOfWeek" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[FlightDate]"
+                          dataType="wstr"
+                          length="10"
+                          name="FlightDate" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[Reporting_Airline]"
+                          dataType="wstr"
+                          length="3"
+                          name="Reporting_Airline" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[Tail_Number]"
+                          dataType="wstr"
+                          length="10"
+                          name="Tail_Number" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[Flight_Number_Reporting_Airline]"
+                          dataType="wstr"
+                          length="6"
+                          name="Flight_Number_Reporting_Airline" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[Origin]"
+                          dataType="wstr"
+                          length="5"
+                          name="Origin" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[OriginCityName]"
+                          dataType="wstr"
+                          length="120"
+                          name="OriginCityName" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[OriginState]"
+                          dataType="wstr"
+                          length="2"
+                          name="OriginState" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[Dest]"
+                          dataType="wstr"
+                          length="5"
+                          name="Dest" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[DestCityName]"
+                          dataType="wstr"
+                          length="120"
+                          name="DestCityName" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[DestState]"
+                          dataType="wstr"
+                          length="2"
+                          name="DestState" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[CRSDepTime]"
+                          dataType="wstr"
+                          length="4"
+                          name="CRSDepTime" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[DepTime]"
+                          dataType="wstr"
+                          length="4"
+                          name="DepTime" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[DepDelay]"
+                          dataType="wstr"
+                          length="16"
+                          name="DepDelay" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[DepDelayMinutes]"
+                          dataType="wstr"
+                          length="16"
+                          name="DepDelayMinutes" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[DepDel15]"
+                          dataType="wstr"
+                          length="16"
+                          name="DepDel15" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[TaxiOut]"
+                          dataType="wstr"
+                          length="16"
+                          name="TaxiOut" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[WheelsOff]"
+                          dataType="wstr"
+                          length="4"
+                          name="WheelsOff" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[WheelsOn]"
+                          dataType="wstr"
+                          length="4"
+                          name="WheelsOn" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[TaxiIn]"
+                          dataType="wstr"
+                          length="16"
+                          name="TaxiIn" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[CRSArrTime]"
+                          dataType="wstr"
+                          length="4"
+                          name="CRSArrTime" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[ArrTime]"
+                          dataType="wstr"
+                          length="4"
+                          name="ArrTime" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[ArrDelay]"
+                          dataType="wstr"
+                          length="16"
+                          name="ArrDelay" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[ArrDelayMinutes]"
+                          dataType="wstr"
+                          length="16"
+                          name="ArrDelayMinutes" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[ArrDel15]"
+                          dataType="wstr"
+                          length="16"
+                          name="ArrDel15" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[Cancelled]"
+                          dataType="wstr"
+                          length="16"
+                          name="Cancelled" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[CancellationCode]"
+                          dataType="wstr"
+                          length="1"
+                          name="CancellationCode" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[Diverted]"
+                          dataType="wstr"
+                          length="16"
+                          name="Diverted" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[CRSElapsedTime]"
+                          dataType="wstr"
+                          length="16"
+                          name="CRSElapsedTime" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[ActualElapsedTime]"
+                          dataType="wstr"
+                          length="16"
+                          name="ActualElapsedTime" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[AirTime]"
+                          dataType="wstr"
+                          length="16"
+                          name="AirTime" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[Distance]"
+                          dataType="wstr"
+                          length="16"
+                          name="Distance" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[CarrierDelay]"
+                          dataType="wstr"
+                          length="16"
+                          name="CarrierDelay" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[WeatherDelay]"
+                          dataType="wstr"
+                          length="16"
+                          name="WeatherDelay" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[NASDelay]"
+                          dataType="wstr"
+                          length="16"
+                          name="NASDelay" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[SecurityDelay]"
+                          dataType="wstr"
+                          length="16"
+                          name="SecurityDelay" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[LateAircraftDelay]"
+                          dataType="wstr"
+                          length="16"
+                          name="LateAircraftDelay" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[source_file]"
+                          dataType="wstr"
+                          length="260"
+                          name="source_file" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[batch_id]"
+                          dataType="i4"
+                          name="batch_id" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input].ExternalColumns[loaded_at]"
+                          dataType="dbTimeStamp2"
+                          name="loaded_at" />
+                      </externalMetadataColumns>
+                    </input>
+                  </inputs>
+                  <outputs>
+                    <output
+                      refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Outputs[OLE DB Destination Error Output]"
+                      exclusionGroup="1"
+                      isErrorOut="true"
+                      name="OLE DB Destination Error Output"
+                      synchronousInputId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input]">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]"
+                          dataType="i4"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]"
+                          name="ErrorCode"
+                          specialFlags="1" />
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]"
+                          dataType="i4"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]"
+                          name="ErrorColumn"
+                          specialFlags="2" />
+                      </outputColumns>
+                      <externalMetadataColumns />
+                    </output>
+                  </outputs>
+                </component>
+                <component
+                  refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv"
+                  componentClassID="Microsoft.FlatFileSource"
+                  contactInfo="Flat File Source;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;1"
+                  description="Flat File Source"
+                  localeId="1033"
+                  name="FF Read BTS csv"
+                  usesDispositions="true"
+                  version="1">
+                  <properties>
+                    <property
+                      dataType="System.Boolean"
+                      description="Specifies whether zero-length columns are treated as null."
+                      name="RetainNulls">true</property>
+                    <property
+                      dataType="System.String"
+                      description="Specifies the name of an output column containing the file name. If no name is specified, no output column containing the file name will be generated."
+                      name="FileNameColumnName"></property>
+                  </properties>
+                  <connections>
+                    <connection
+                      refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Connections[FlatFileConnection]"
+                      connectionManagerID="Package.ConnectionManagers[FF BTS monthly file]"
+                      connectionManagerRefId="Package.ConnectionManagers[FF BTS monthly file]"
+                      name="FlatFileConnection" />
+                  </connections>
+                  <outputs>
+                    <output
+                      refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output]"
+                      name="Flat File Source Output">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Year]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[Year]"
+                          length="4"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Year]"
+                          name="Year"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Month]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[Month]"
+                          length="2"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Month]"
+                          name="Month"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DayofMonth]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[DayofMonth]"
+                          length="2"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DayofMonth]"
+                          name="DayofMonth"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DayOfWeek]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[DayOfWeek]"
+                          length="1"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DayOfWeek]"
+                          name="DayOfWeek"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[FlightDate]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[FlightDate]"
+                          length="10"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[FlightDate]"
+                          name="FlightDate"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Reporting_Airline]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[Reporting_Airline]"
+                          length="3"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Reporting_Airline]"
+                          name="Reporting_Airline"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Tail_Number]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[Tail_Number]"
+                          length="10"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Tail_Number]"
+                          name="Tail_Number"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Flight_Number_Reporting_Airline]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[Flight_Number_Reporting_Airline]"
+                          length="6"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Flight_Number_Reporting_Airline]"
+                          name="Flight_Number_Reporting_Airline"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Origin]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[Origin]"
+                          length="5"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Origin]"
+                          name="Origin"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[OriginCityName]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[OriginCityName]"
+                          length="120"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[OriginCityName]"
+                          name="OriginCityName"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[OriginState]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[OriginState]"
+                          length="2"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[OriginState]"
+                          name="OriginState"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Dest]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[Dest]"
+                          length="5"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Dest]"
+                          name="Dest"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DestCityName]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[DestCityName]"
+                          length="120"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DestCityName]"
+                          name="DestCityName"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DestState]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[DestState]"
+                          length="2"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DestState]"
+                          name="DestState"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[CRSDepTime]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[CRSDepTime]"
+                          length="4"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[CRSDepTime]"
+                          name="CRSDepTime"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DepTime]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[DepTime]"
+                          length="4"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DepTime]"
+                          name="DepTime"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DepDelay]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[DepDelay]"
+                          length="16"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DepDelay]"
+                          name="DepDelay"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DepDelayMinutes]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[DepDelayMinutes]"
+                          length="16"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DepDelayMinutes]"
+                          name="DepDelayMinutes"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DepDel15]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[DepDel15]"
+                          length="16"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[DepDel15]"
+                          name="DepDel15"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[TaxiOut]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[TaxiOut]"
+                          length="16"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[TaxiOut]"
+                          name="TaxiOut"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[WheelsOff]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[WheelsOff]"
+                          length="4"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[WheelsOff]"
+                          name="WheelsOff"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[WheelsOn]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[WheelsOn]"
+                          length="4"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[WheelsOn]"
+                          name="WheelsOn"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[TaxiIn]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[TaxiIn]"
+                          length="16"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[TaxiIn]"
+                          name="TaxiIn"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[CRSArrTime]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[CRSArrTime]"
+                          length="4"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[CRSArrTime]"
+                          name="CRSArrTime"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[ArrTime]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[ArrTime]"
+                          length="4"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[ArrTime]"
+                          name="ArrTime"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[ArrDelay]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[ArrDelay]"
+                          length="16"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[ArrDelay]"
+                          name="ArrDelay"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[ArrDelayMinutes]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[ArrDelayMinutes]"
+                          length="16"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[ArrDelayMinutes]"
+                          name="ArrDelayMinutes"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[ArrDel15]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[ArrDel15]"
+                          length="16"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[ArrDel15]"
+                          name="ArrDel15"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Cancelled]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[Cancelled]"
+                          length="16"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Cancelled]"
+                          name="Cancelled"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[CancellationCode]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[CancellationCode]"
+                          length="1"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[CancellationCode]"
+                          name="CancellationCode"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Diverted]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[Diverted]"
+                          length="16"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Diverted]"
+                          name="Diverted"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[CRSElapsedTime]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[CRSElapsedTime]"
+                          length="16"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[CRSElapsedTime]"
+                          name="CRSElapsedTime"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[ActualElapsedTime]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[ActualElapsedTime]"
+                          length="16"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[ActualElapsedTime]"
+                          name="ActualElapsedTime"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[AirTime]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[AirTime]"
+                          length="16"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[AirTime]"
+                          name="AirTime"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Distance]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[Distance]"
+                          length="16"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[Distance]"
+                          name="Distance"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[CarrierDelay]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[CarrierDelay]"
+                          length="16"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[CarrierDelay]"
+                          name="CarrierDelay"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[WeatherDelay]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[WeatherDelay]"
+                          length="16"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[WeatherDelay]"
+                          name="WeatherDelay"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[NASDelay]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[NASDelay]"
+                          length="16"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[NASDelay]"
+                          name="NASDelay"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[SecurityDelay]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[SecurityDelay]"
+                          length="16"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[SecurityDelay]"
+                          name="SecurityDelay"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[LateAircraftDelay]"
+                          dataType="wstr"
+                          errorOrTruncationOperation="Conversion"
+                          errorRowDisposition="FailComponent"
+                          externalMetadataColumnId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[LateAircraftDelay]"
+                          length="16"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].Columns[LateAircraftDelay]"
+                          name="LateAircraftDelay"
+                          truncationRowDisposition="FailComponent">
+                          <properties>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the column uses the faster, locale-neutral parsing routines."
+                              name="FastParse">false</property>
+                            <property
+                              dataType="System.Boolean"
+                              description="Indicates whether the data is in binary format."
+                              name="UseBinaryFormat">false</property>
+                          </properties>
+                        </outputColumn>
+                      </outputColumns>
+                      <externalMetadataColumns
+                        isUsed="True">
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[Year]"
+                          dataType="wstr"
+                          length="4"
+                          name="Year" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[Month]"
+                          dataType="wstr"
+                          length="2"
+                          name="Month" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[DayofMonth]"
+                          dataType="wstr"
+                          length="2"
+                          name="DayofMonth" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[DayOfWeek]"
+                          dataType="wstr"
+                          length="1"
+                          name="DayOfWeek" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[FlightDate]"
+                          dataType="wstr"
+                          length="10"
+                          name="FlightDate" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[Reporting_Airline]"
+                          dataType="wstr"
+                          length="3"
+                          name="Reporting_Airline" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[Tail_Number]"
+                          dataType="wstr"
+                          length="10"
+                          name="Tail_Number" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[Flight_Number_Reporting_Airline]"
+                          dataType="wstr"
+                          length="6"
+                          name="Flight_Number_Reporting_Airline" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[Origin]"
+                          dataType="wstr"
+                          length="5"
+                          name="Origin" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[OriginCityName]"
+                          dataType="wstr"
+                          length="120"
+                          name="OriginCityName" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[OriginState]"
+                          dataType="wstr"
+                          length="2"
+                          name="OriginState" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[Dest]"
+                          dataType="wstr"
+                          length="5"
+                          name="Dest" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[DestCityName]"
+                          dataType="wstr"
+                          length="120"
+                          name="DestCityName" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[DestState]"
+                          dataType="wstr"
+                          length="2"
+                          name="DestState" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[CRSDepTime]"
+                          dataType="wstr"
+                          length="4"
+                          name="CRSDepTime" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[DepTime]"
+                          dataType="wstr"
+                          length="4"
+                          name="DepTime" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[DepDelay]"
+                          dataType="wstr"
+                          length="16"
+                          name="DepDelay" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[DepDelayMinutes]"
+                          dataType="wstr"
+                          length="16"
+                          name="DepDelayMinutes" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[DepDel15]"
+                          dataType="wstr"
+                          length="16"
+                          name="DepDel15" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[TaxiOut]"
+                          dataType="wstr"
+                          length="16"
+                          name="TaxiOut" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[WheelsOff]"
+                          dataType="wstr"
+                          length="4"
+                          name="WheelsOff" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[WheelsOn]"
+                          dataType="wstr"
+                          length="4"
+                          name="WheelsOn" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[TaxiIn]"
+                          dataType="wstr"
+                          length="16"
+                          name="TaxiIn" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[CRSArrTime]"
+                          dataType="wstr"
+                          length="4"
+                          name="CRSArrTime" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[ArrTime]"
+                          dataType="wstr"
+                          length="4"
+                          name="ArrTime" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[ArrDelay]"
+                          dataType="wstr"
+                          length="16"
+                          name="ArrDelay" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[ArrDelayMinutes]"
+                          dataType="wstr"
+                          length="16"
+                          name="ArrDelayMinutes" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[ArrDel15]"
+                          dataType="wstr"
+                          length="16"
+                          name="ArrDel15" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[Cancelled]"
+                          dataType="wstr"
+                          length="16"
+                          name="Cancelled" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[CancellationCode]"
+                          dataType="wstr"
+                          length="1"
+                          name="CancellationCode" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[Diverted]"
+                          dataType="wstr"
+                          length="16"
+                          name="Diverted" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[CRSElapsedTime]"
+                          dataType="wstr"
+                          length="16"
+                          name="CRSElapsedTime" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[ActualElapsedTime]"
+                          dataType="wstr"
+                          length="16"
+                          name="ActualElapsedTime" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[AirTime]"
+                          dataType="wstr"
+                          length="16"
+                          name="AirTime" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[Distance]"
+                          dataType="wstr"
+                          length="16"
+                          name="Distance" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[CarrierDelay]"
+                          dataType="wstr"
+                          length="16"
+                          name="CarrierDelay" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[WeatherDelay]"
+                          dataType="wstr"
+                          length="16"
+                          name="WeatherDelay" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[NASDelay]"
+                          dataType="wstr"
+                          length="16"
+                          name="NASDelay" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[SecurityDelay]"
+                          dataType="wstr"
+                          length="16"
+                          name="SecurityDelay" />
+                        <externalMetadataColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output].ExternalColumns[LateAircraftDelay]"
+                          dataType="wstr"
+                          length="16"
+                          name="LateAircraftDelay" />
+                      </externalMetadataColumns>
+                    </output>
+                    <output
+                      refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Error Output]"
+                      isErrorOut="true"
+                      name="Flat File Source Error Output">
+                      <outputColumns>
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
+                          codePage="65001"
+                          dataType="text"
+                          description="Flat File Source Error Output Column"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Error Output].Columns[Flat File Source Error Output Column]"
+                          name="Flat File Source Error Output Column" />
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Error Output].Columns[ErrorCode]"
+                          dataType="i4"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Error Output].Columns[ErrorCode]"
+                          name="ErrorCode"
+                          specialFlags="1" />
+                        <outputColumn
+                          refId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Error Output].Columns[ErrorColumn]"
+                          dataType="i4"
+                          lineageId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Error Output].Columns[ErrorColumn]"
+                          name="ErrorColumn"
+                          specialFlags="2" />
+                      </outputColumns>
+                      <externalMetadataColumns />
+                    </output>
+                  </outputs>
+                </component>
+              </components>
+              <paths>
+                <path
+                  refId="Package\FEL Monthly BTS files\DFT Stage BTS file.Paths[Derived Column Output]"
+                  endId="Package\FEL Monthly BTS files\DFT Stage BTS file\CNT Rows staged.Inputs[Row Count Input 1]"
+                  name="Derived Column Output"
+                  startId="Package\FEL Monthly BTS files\DFT Stage BTS file\DER Add lineage.Outputs[Derived Column Output]" />
+                <path
+                  refId="Package\FEL Monthly BTS files\DFT Stage BTS file.Paths[Flat File Source Output]"
+                  endId="Package\FEL Monthly BTS files\DFT Stage BTS file\DER Add lineage.Inputs[Derived Column Input]"
+                  name="Flat File Source Output"
+                  startId="Package\FEL Monthly BTS files\DFT Stage BTS file\FF Read BTS csv.Outputs[Flat File Source Output]" />
+                <path
+                  refId="Package\FEL Monthly BTS files\DFT Stage BTS file.Paths[Row Count Output 1]"
+                  endId="Package\FEL Monthly BTS files\DFT Stage BTS file\DST stg_bts_flight.Inputs[OLE DB Destination Input]"
+                  name="Row Count Output 1"
+                  startId="Package\FEL Monthly BTS files\DFT Stage BTS file\CNT Rows staged.Outputs[Row Count Output 1]" />
+              </paths>
+            </pipeline>
+          </DTS:ObjectData>
+        </DTS:Executable>
+        <DTS:Executable
+          DTS:refId="Package\FEL Monthly BTS files\SQL Begin file - incremental check"
+          DTS:CreationName="Microsoft.ExecuteSQLTask"
+          DTS:DTSID="{30C45C22-0E0C-4FBA-A8E2-2C2CA60F0041}"
+          DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="SQL Begin file - incremental check"
+          DTS:ThreadHint="0">
+          <DTS:Variables />
+          <DTS:PropertyExpression
+            DTS:Name="SqlStatementSource">"EXEC etl.usp_stage_file_begin @file_name = N'" + @[User::FileName] + "', @source = 'BTS', @package_name = N'Flight ingestion', @parent_id = " + (DT_WSTR,12)@[User::MasterAuditId] + ", @force = " + (DT_WSTR,1)@[User::ForceReload]</DTS:PropertyExpression>
+          <DTS:ObjectData>
+            <SQLTask:SqlTaskData
+              SQLTask:Connection="{E74EE2C4-01A6-406B-88D5-BB7B2B255AA3}"
+              SQLTask:SqlStatementSource="EXEC etl.usp_stage_file_begin @file_name = N'flights_2024_01.csv', @source = 'BTS', @package_name = N'Flight ingestion', @parent_id = 0, @force = 0"
+              SQLTask:ResultType="ResultSetType_SingleRow" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+              <SQLTask:ResultBinding
+                SQLTask:ResultName="0"
+                SQLTask:DtsVariableName="User::AuditId" />
+              <SQLTask:ResultBinding
+                SQLTask:ResultName="1"
+                SQLTask:DtsVariableName="User::Skip" />
+            </SQLTask:SqlTaskData>
+          </DTS:ObjectData>
+        </DTS:Executable>
+        <DTS:Executable
+          DTS:refId="Package\FEL Monthly BTS files\SQL End file - register in file_load_log"
+          DTS:CreationName="Microsoft.ExecuteSQLTask"
+          DTS:DTSID="{45A85A31-0C03-48A0-A61D-83DFBC895657}"
+          DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="SQL End file - register in file_load_log"
+          DTS:ThreadHint="0">
+          <DTS:Variables />
+          <DTS:PropertyExpression
+            DTS:Name="SqlStatementSource">"EXEC etl.usp_stage_file_end @audit_id = " + (DT_WSTR,12)@[User::AuditId] + ", @file_name = N'" + @[User::FileName] + "', @source = 'BTS', @rows = " + (DT_WSTR,12)@[User::RowsLoaded]</DTS:PropertyExpression>
+          <DTS:ObjectData>
+            <SQLTask:SqlTaskData
+              SQLTask:Connection="{E74EE2C4-01A6-406B-88D5-BB7B2B255AA3}"
+              SQLTask:SqlStatementSource="EXEC etl.usp_stage_file_end @audit_id = 0, @file_name = N'flights_2024_01.csv', @source = 'BTS', @rows = 0" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+          </DTS:ObjectData>
+        </DTS:Executable>
+      </DTS:Executables>
+      <DTS:PrecedenceConstraints>
+        <DTS:PrecedenceConstraint
+          DTS:refId="Package\FEL Monthly BTS files.PrecedenceConstraints[{00477285-7387-4427-95CD-3E117076C93D\}]"
+          DTS:CreationName=""
+          DTS:DTSID="{00477285-7387-4427-95CD-3E117076C93D}"
+          DTS:From="Package\FEL Monthly BTS files\DFT Stage BTS file"
+          DTS:LogicalAnd="True"
+          DTS:ObjectName="{00477285-7387-4427-95CD-3E117076C93D}"
+          DTS:To="Package\FEL Monthly BTS files\SQL End file - register in file_load_log" />
+        <DTS:PrecedenceConstraint
+          DTS:refId="Package\FEL Monthly BTS files.PrecedenceConstraints[{6B41588A-73E9-40D8-8251-A18769F56658\}]"
+          DTS:CreationName=""
+          DTS:DTSID="{6B41588A-73E9-40D8-8251-A18769F56658}"
+          DTS:EvalOp="3"
+          DTS:Expression="@[User::Skip] == 0"
+          DTS:From="Package\FEL Monthly BTS files\SQL Begin file - incremental check"
+          DTS:LogicalAnd="True"
+          DTS:ObjectName="{6B41588A-73E9-40D8-8251-A18769F56658}"
+          DTS:To="Package\FEL Monthly BTS files\DFT Stage BTS file" />
+      </DTS:PrecedenceConstraints>
+      <DTS:ForEachVariableMappings>
+        <DTS:ForEachVariableMapping
+          DTS:CreationName=""
+          DTS:DTSID="{1ED86082-6D59-4A7D-A0AE-796EC36DFA3C}"
+          DTS:ObjectName="{1ED86082-6D59-4A7D-A0AE-796EC36DFA3C}"
+          DTS:ValueIndex="0"
+          DTS:VariableName="User::FileName" />
+      </DTS:ForEachVariableMappings>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:EventHandlers>
+    <DTS:EventHandler
+      DTS:refId="Package.EventHandlers[OnError]"
+      DTS:CreationName="OnError"
+      DTS:DTSID="{09E9B310-F0DE-4C19-AFF3-84F220404A7C}"
+      DTS:EventID="0"
+      DTS:EventName="OnError"
+      DTS:LocaleID="-1">
+      <DTS:Variables>
+        <DTS:Variable
+          DTS:CreationName=""
+          DTS:Description="The propagate property of the event"
+          DTS:DTSID="{B0ED7527-319D-4DBF-A683-687BDA4663F2}"
+          DTS:IncludeInDebugDump="6789"
+          DTS:Namespace="System"
+          DTS:ObjectName="Propagate">
+          <DTS:VariableValue
+            DTS:DataType="11">-1</DTS:VariableValue>
+        </DTS:Variable>
+      </DTS:Variables>
+      <DTS:Executables>
+        <DTS:Executable
+          DTS:refId="Package.EventHandlers[OnError]\SQL Mark audit FAILED"
+          DTS:CreationName="Microsoft.ExecuteSQLTask"
+          DTS:DTSID="{DF7BF070-A6AC-4036-84BA-CD09ADF44A3A}"
+          DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="SQL Mark audit FAILED">
+          <DTS:Variables />
+          <DTS:PropertyExpression
+            DTS:Name="SqlStatementSource">"UPDATE etl.etl_audit_log SET status = 'FAILED', end_time = SYSDATETIME(), message = LEFT(N'" + REPLACE(@[System::ErrorDescription], "'", "''") + "', 2000) WHERE audit_id IN (" + (DT_WSTR,12)@[User::AuditId] + ") AND status = 'RUNNING'"</DTS:PropertyExpression>
+          <DTS:ObjectData>
+            <SQLTask:SqlTaskData
+              SQLTask:Connection="{E74EE2C4-01A6-406B-88D5-BB7B2B255AA3}"
+              SQLTask:SqlStatementSource="UPDATE etl.etl_audit_log SET status = 'FAILED', end_time = SYSDATETIME(), message = LEFT(N'', 2000) WHERE audit_id IN (0) AND status = 'RUNNING'" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+          </DTS:ObjectData>
+        </DTS:Executable>
+      </DTS:Executables>
+    </DTS:EventHandler>
+  </DTS:EventHandlers>
+</DTS:Executable>

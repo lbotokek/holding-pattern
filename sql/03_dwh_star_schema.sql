@@ -240,7 +240,9 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dw.fact_f
 GO
 ----------------------------------------------------------- fact load work table
 -- Typed, validated and enriched flights of the batch being loaded (input of the SSIS
--- data flow that resolves surrogate keys).
+-- data flow that resolves surrogate keys). Work table: recreated if an older layout is found.
+IF OBJECT_ID(N'etl.flight_prepared') IS NOT NULL AND COL_LENGTH(N'etl.flight_prepared', N'dep_weather_key') IS NULL
+    DROP TABLE etl.flight_prepared;
 IF OBJECT_ID(N'etl.flight_prepared') IS NULL
 CREATE TABLE etl.flight_prepared (
     flight_id             bigint       NOT NULL CONSTRAINT pk_flight_prepared PRIMARY KEY,
@@ -258,6 +260,8 @@ CREATE TABLE etl.flight_prepared (
     sched_arr_utc         datetime2(0) NOT NULL,
     dep_weather_hour_utc  datetime2(0) NOT NULL,
     arr_weather_hour_utc  datetime2(0) NOT NULL,
+    dep_weather_key       int          NOT NULL,   -- weather matching done in SQL (-1 = no hub weather)
+    arr_weather_key       int          NOT NULL,
     delay_cause_key       tinyint      NOT NULL,
     dep_delay_min         smallint     NULL,
     arr_delay_min         smallint     NULL,

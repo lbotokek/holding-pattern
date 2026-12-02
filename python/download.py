@@ -1,4 +1,4 @@
-"""Extract step: download the four raw data sources into data/raw/.
+﻿"""Extract step: download the four raw data sources into data/raw/.
 
 Idempotent: files that already exist are skipped (use --force to re-download).
 The months to fetch come from config.yaml, so moving from the 3-month MVP to the
@@ -129,14 +129,30 @@ def fetch_weather(cfg: dict, force: bool) -> None:
 
 
 # --------------------------------------------------------------------- Reference
+OPENFLIGHTS_COLUMNS = {
+    "airports": ["airport_id", "name", "city", "country", "iata", "icao", "latitude", "longitude",
+                 "altitude", "timezone_offset", "dst", "tz_name", "type", "source"],
+    "airlines": ["airline_id", "name", "alias", "iata", "icao", "callsign", "country", "active"],
+}
+
+
 def fetch_openflights(cfg: dict, force: bool) -> None:
-    for key, name in (("openflights_airports", "airports.dat"),
-                      ("openflights_airlines", "airlines.dat")):
-        out = cfg["raw_dir"] / "openflights" / name
+    for key, name in (("openflights_airports", "airports"),
+                      ("openflights_airlines", "airlines")):
+        dat = cfg["raw_dir"] / "openflights" / f"{name}.dat"
+        out = dat.with_suffix(".csv")
+        if not dat.exists() or force:
+            download_file(cfg["sources"][key], dat)
         if out.exists() and not force:
-            log.info("%s already present, skipped", name)
+            log.info("%s already present, skipped", out.name)
             continue
-        download_file(cfg["sources"][key], out)
+        # The .dat files have no header, use backslash escapes and '\N' for NULL:
+        # normalise them to a standard CSV with header (what SSIS expects).
+        df = pd.read_csv(dat, header=None, names=OPENFLIGHTS_COLUMNS[name], dtype=str,
+                         na_values=["\\N"], keep_default_na=False,
+                         encoding="utf-8")
+        df.to_csv(out, index=False)
+        log.info("OpenFlights %s: %d rows -> %s", name, len(df), out.name)
 
 
 def fetch_faa(cfg: dict, force: bool) -> None:
