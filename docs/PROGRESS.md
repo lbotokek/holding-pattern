@@ -34,11 +34,10 @@ Deadline: **Sun 6 Dec 2026, 23:59** (Moodle: PDF ≤ 5 pages + GitHub/ZIP). Then
       Full year remains possible by editing `months` in config.yaml (documented, not delivered).
 
 ## Manual actions for you (Lewis)
-1. **Visual Studio**: the first `.dtproj` failed ("<DTSPackages> was not expected"); fixed on 2 Dec – the project
-   manifest is now produced by the SSIS Project API and `devenv /Build` loads the project
-   ("package deployment model", build succeeded). Please re-open
-   `C:\holding-pattern\holding-pattern\etl\ssis\HoldingPattern.dtproj` (close VS first, answer *No* if it offers to
-   save the old project), then double-click `00_Master.dtsx` and `04_Fact_Load.dtsx` (tab *Data Flow*).
+1. **Visual Studio**: fixed and checked on screen on 2 Dec – `etl\ssis\HoldingPattern.sln` shows
+   "HoldingPattern (SQL Server 2022) (package deployment model)" with the 6 packages (format copied from what VS
+   writes itself after *Convert to Package Deployment Model*; compatibility check passed for all 6 packages).
+   Double-click `04_Fact_Load.dtsx`, then the *Data Flow* tab at the top of the designer.
    Packages always run without VS: `.\scripts\run_etl.ps1`.
 2. **Power BI**: open `powerbi\HoldingPattern.pbip` → Refresh → build the 9 pages with `docs\powerbi_guide.md`
    → save screenshots into `docs\img\` with the names listed at the end of the guide → tell me, I rebuild the PDF.
