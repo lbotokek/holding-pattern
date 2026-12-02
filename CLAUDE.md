@@ -67,7 +67,8 @@ Run a single package: `DTExec.exe /F etl\ssis\04_Fact_Load.dtsx /SET "\Package.V
 
 ## Constraints
 - RAM: SQL Server capped at 3 GB; Python reads data in chunks.
-- MVP = 3 months (Jan–Mar 2024); full year = change `months` in config.yaml (needs more disk).
+- Scope FINAL (user decision, 2 Dec 2026): Jan–Mar 2024 only. Do not load 12 months (disk ~5.9 GB free,
+  8 GB RAM). Full year = change `months` in config.yaml (documented as an option only).
 - Priority: an end-to-end demo that works, then enrich.
 
 ## Decisions (and why)

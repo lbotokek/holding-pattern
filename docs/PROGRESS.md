@@ -30,7 +30,8 @@ Deadline: **Sun 6 Dec 2026, 23:59** (Moodle: PDF ≤ 5 pages + GitHub/ZIP). Then
 
 ## Remaining
 - [ ] Power BI visuals + screenshots (you, with the guide) → rebuild PDF
-- [ ] Optional: full year 2024 – needs disk: only ~5.9 GB free (extend the EBS volume by +20 GB first)
+- [x] Scope decided (2 Dec): **stay on Jan–Mar 2024 for the submission** (5.9 GB free disk, 8 GB RAM).
+      Full year remains possible by editing `months` in config.yaml (documented, not delivered).
 
 ## Manual actions for you (Lewis)
 1. **Visual Studio – check the SSIS project opens** (I cannot see VS dialogs from my session):
