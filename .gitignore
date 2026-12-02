@@ -23,3 +23,7 @@ powerbi/**/.pbi/cache.abf
 
 # Misc
 *.log
+
+# Course material (instructor's copyright) and personal working notes: kept locally, not published
+docs/course/
+PROMPT.md
