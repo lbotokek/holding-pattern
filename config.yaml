@@ -1,0 +1,36 @@
+# Holding Pattern - central configuration.
+# Switching from the 3-month MVP to the full year only requires editing `months`
+# and re-running: download -> SSIS master package (or scripts/run_etl.ps1) -> ML.
+
+year: 2024
+months: [1, 2, 3]          # MVP. Full year: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+
+sql:
+  server: localhost
+  odbc_driver: ODBC Driver 18 for SQL Server
+  db_stage: stage
+  db_dwh: dwh
+  db_mart: mart
+
+paths:
+  raw: data/raw            # git-ignored
+  python_exe: C:\Program Files\Python312\python.exe
+
+# 30 busiest US airports (2024 passenger traffic). Hourly METAR weather is
+# downloaded for these stations only; the ML model is trained on flights
+# departing from them.
+airports: [ATL, DFW, DEN, ORD, LAX, JFK, CLT, LAS, MCO, MIA,
+           PHX, SEA, SFO, EWR, IAH, BOS, FLL, MSP, LGA, DTW,
+           PHL, SLC, BWI, DCA, SAN, IAD, TPA, BNA, AUS, MDW]
+
+sources:
+  bts_url: https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_{year}_{month}.zip
+  iem_url: https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py
+  openflights_airports: https://raw.githubusercontent.com/jpatokal/openflights/master/data/airports.dat
+  openflights_airlines: https://raw.githubusercontent.com/jpatokal/openflights/master/data/airlines.dat
+  faa_registry: https://registry.faa.gov/database/ReleasableAircraft.zip
+
+ml:
+  delay_threshold_min: 15
+  model_version: lgbm_v1
+  anomaly_z_threshold: 3.5

@@ -1,0 +1,25 @@
+# Raw and generated data (re-downloadable)
+data/raw/
+dist/
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+python/models/*.pkl
+
+# SSIS / Visual Studio
+etl/ssis/generator/bin/
+etl/ssis/obj/
+etl/ssis/bin/
+*.user
+*.suo
+.vs/
+
+# Power BI local caches
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf
+
+# Misc
+*.log
