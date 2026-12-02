@@ -28,3 +28,6 @@ if ($LASTEXITCODE -ne 0) { throw "Compilation failed" }
 $p = Start-Process -FilePath "$bin\BuildPackages.exe" -NoNewWindow -Wait -PassThru `
     -ArgumentList @("`"$root`"", "`"$(Join-Path $root 'etl\ssis')`"", $cfg.year, $cfg.hubs, "`"$($cfg.py)`"", $cfg.server)
 if ($p.ExitCode -ne 0) { throw "Package generation/validation failed (exit $($p.ExitCode))" }
+
+# Visual Studio project (manifest produced by the SSIS Project API)
+& (Join-Path $PSScriptRoot "build_ssis_project.ps1")
