@@ -73,8 +73,9 @@ Each package writes to the audit log and marks failed steps through an *OnError*
 | **05 Aggregation + ML** (`RunML`) | mart refresh of the months loaded since the last refresh; **Execute Process** tasks run the Python model and the anomaly detection | mart |
 | **00 Master** | runs 01 → 05 (parent-package variables), master audit row; **scheduled nightly (02:00) by a SQL Server Agent job** | – |
 
-Run times on the 8 GB VM: full load of three months ≈ 4 min; incremental re-run with no new file ≈ 10 s
-(every file/month is skipped). Moving to the full year = edit `months` in `config.yaml`, rerun.
+Run times on the 8 GB VM: full reload of three months ≈ 4 min for the ETL + 7 min for the ML step;
+an incremental run with no new file skips every file and month in ≈ 10 s (plus the ML step).
+Moving to the full year = edit `months` in `config.yaml` and rerun the download and the master package.
 
 ## Reports (Power BI)
 
@@ -103,13 +104,21 @@ last 10 days for early stopping and threshold choice), **March 2024 held out as 
 
 | Model (test month) | AUC | F1 | Brier |
 |:------------------------------------------------------|:------|:------|:------|
-| **LightGBM** | **0.727** | **0.444** | **0.154** |
+| **LightGBM** (35 features; precision 0.42, recall 0.54) | **0.736** | **0.476** | **0.148** |
 | Historical delay rate by route × departure hour (baseline) | 0.636 | 0.393 | 0.166 |
 | Logistic regression (11 features) | 0.660 | 0.419 | 0.164 |
 
 ![Calibration on the test month](ml/calibration.png){width=36%} ![Feature importance (share of gain)](ml/feature_importance.png){width=46%}
 
-ML_DETAILS_PLACEHOLDER
+The model ranks flights clearly better than both baselines (AUC +0.10 over the historical rate) on
+378,291 unseen March flights. Its main drivers are the route (destination 16.6 %, origin 9.4 % of the total
+gain), the aircraft's **scheduled turn time** (16.2 % – the propagation risk of Q5), weather at the origin
+(temperature 8.3 %, snow 6.8 %), the carrier and the departure hour. Flights flagged *Very high* risk are
+delayed in **79 %** of cases, *High* 49 %, *Medium* 32 %, *Low* 14 %. Calibration is good, slightly
+under-estimating because March was more delayed than the February validation period. Calendar features
+(day of month, distance to holidays) were removed: with two training months they only memorised the
+dates of the January storms. For every high-risk test flight the report shows its **top risk factor**
+(largest SHAP contribution). Scores are written to `mart.ml_predictions` by package 05.
 
 **Anomaly detection** (comparable to fraud detection): for every hub and day, the delay rate, cancellation
 rate and average delay are compared with that airport's own normal behaviour with a **robust z-score**
@@ -127,7 +136,13 @@ fact totals; every hub flight scored), dimension coverage, **missing keys**, **o
 keys, duplicates of the natural key, **impossible times** (arrival before departure in UTC, UTC duration
 ≠ scheduled elapsed time, air time > elapsed time), flag consistency, cause minutes = arrival delay,
 physical ranges of weather values and the absence of failed steps in the last run.
-TESTS_PLACEHOLDER
+**Result: 26 PASS, 1 WARN, 0 FAIL.** The tests found real source-data problems that were then handled
+in the ETL: 5 flights with impossible schedules (e.g. negative elapsed time) are now rejected, one METAR
+wind of 170 kt is set to NULL, 13 station-hours are missing because of METAR outages > 3 h. The WARN is a
+business fact, not an error: 1.6 % of legs are scheduled before the previous leg of the same tail
+number arrives (aircraft swaps). Stage → fact reconciliation is exact for each month (e.g. March:
+591,767 = 591,764 loaded + 3 rejected); 76 flights (0.005 %) keep a BTS elapsed time inconsistent with
+their clock times.
 
 ## Results – answers to the six questions
 

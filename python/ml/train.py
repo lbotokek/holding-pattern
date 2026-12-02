@@ -293,20 +293,28 @@ def main() -> None:
                     calrows[["model_version", "model_name", "bin_no", "mean_predicted", "observed_rate", "n_flights"]],
                     "DELETE mart.ml_calibration WHERE model_version = ?", (version,))
 
-        # ---- artefacts
-        models_dir = REPO_ROOT / "python" / "models"; models_dir.mkdir(exist_ok=True)
-        model.save_model(str(models_dir / f"{version}.txt"), num_iteration=model.best_iteration)
-        out_dir = REPO_ROOT / "docs" / "ml"; out_dir.mkdir(parents=True, exist_ok=True)
-        summary = {"model_version": version, "test_month": int(test_month), "train_rows": int(len(fit)),
-                   "validation_rows": int(len(val)), "test_rows": int(len(test)),
-                   "best_iteration": int(model.best_iteration), "results": results,
-                   "top_features": imp.head(15)[["feature", "feature_group", "importance_pct"]].to_dict("records"),
-                   "calibration": {n: c.to_dict("records") for n, c in cal.items()},
-                   "runtime_s": round(time.time() - t0, 1)}
-        (out_dir / "metrics.json").write_text(json.dumps(summary, indent=2, default=float), encoding="utf-8")
-        plots(out_dir, cal, imp)
+        # ---- file artefacts (model file, metrics.json, plots for the documentation).
+        # The mart tables above are the system of record; when the job runs under an account that
+        # cannot write into the repository (SQL Server Agent service), the files are simply skipped.
+        note = ""
+        try:
+            models_dir = REPO_ROOT / "python" / "models"; models_dir.mkdir(exist_ok=True)
+            model.save_model(str(models_dir / f"{version}.txt"), num_iteration=model.best_iteration)
+            out_dir = REPO_ROOT / "docs" / "ml"; out_dir.mkdir(parents=True, exist_ok=True)
+            summary = {"model_version": version, "test_month": int(test_month), "train_rows": int(len(fit)),
+                       "validation_rows": int(len(val)), "test_rows": int(len(test)),
+                       "best_iteration": int(model.best_iteration), "results": results,
+                       "top_features": imp.head(15)[["feature", "feature_group", "importance_pct"]].to_dict("records"),
+                       "calibration": {n: c.to_dict("records") for n, c in cal.items()},
+                       "runtime_s": round(time.time() - t0, 1)}
+            (out_dir / "metrics.json").write_text(json.dumps(summary, indent=2, default=float), encoding="utf-8")
+            plots(out_dir, cal, imp)
+        except Exception as exc:  # noqa: BLE001 - artefacts are optional
+            note = f" (file artefacts skipped: {type(exc).__name__})"
+            log.warning("File artefacts not written: %s", exc)
         audit.end("SUCCESS", rows_read=len(df), rows_inserted=len(pred),
-                  message=f"test AUC {results['LightGBM']['auc']:.3f} vs baseline {results['Historical rate (route x hour)']['auc']:.3f}")
+                  message=f"test AUC {results['LightGBM']['auc']:.3f} vs baseline "
+                          f"{results['Historical rate (route x hour)']['auc']:.3f}{note}")
     log.info("Done in %.0fs", time.time() - t0)
 
 
