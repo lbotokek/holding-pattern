@@ -48,6 +48,7 @@ NUMERIC = [
     "arr_flight_cat", "arr_thunderstorm", "arr_snow",
 ]
 FEATURES = CATEGORICAL + NUMERIC
+SHAP_MAX_FLIGHTS = 20_000
 FEATURE_GROUP = {
     **{f: "Schedule" for f in ["day_of_week", "day_of_month", "is_weekend", "is_holiday",
                                "days_to_nearest_holiday", "dep_hour", "arr_hour", "sched_elapsed_min"]},
@@ -237,32 +238,32 @@ def main() -> None:
         # ---- calibration
         cal = {"LightGBM": calibration(y_test, p_test), "Historical rate": calibration(y_test, p_hist)}
 
-        # ---- score every hub departure (train + test); for high-risk flights of the test month
-        # also the top risk factor (largest positive SHAP contribution - costly, so only there)
+        # ---- score every hub departure (train + test)
         log.info("Scoring %d flights", len(df))
         scored = []
         for i in range(0, len(df), 200_000):
             part = df.iloc[i:i + 200_000]
             prob = model.predict(part[FEATURES], num_iteration=model.best_iteration)
-            top = np.full(len(part), None, dtype=object)
-            # SHAP only where the report needs it: high-risk flights of the test month
-            is_test = ((part["source_month"] == test_month).to_numpy()) & (prob >= 0.4)
-            if is_test.any():
-                contrib = model.predict(part.loc[is_test, FEATURES], num_iteration=model.best_iteration,
-                                        pred_contrib=True)
-                top_idx = contrib[:, :-1].argmax(axis=1)
-                top[is_test] = [LABELS.get(FEATURES[j], FEATURES[j]) for j in top_idx]
             scored.append(pd.DataFrame({
                 "flight_key": part["flight_key"].to_numpy(),
                 "date_key": part["date_key"].to_numpy(),
                 "delay_probability": np.round(prob, 5),
-                "top_factor": top,
                 "source_month": part["source_month"].to_numpy(),
                 "cancelled": part["is_cancelled"].to_numpy() + part["is_diverted"].to_numpy(),
                 "actual": part["is_delayed15"].to_numpy(),
             }))
             log.info("  scored %d", i + len(part))
         sc = pd.concat(scored, ignore_index=True)
+        # Top risk factor (largest positive SHAP contribution) for the highest-risk flights of the
+        # test month only: TreeSHAP is expensive (~1 ms per flight here), the report lists these flights.
+        sc["top_factor"] = None
+        cand = sc.index[(sc["source_month"] == test_month) & (sc["delay_probability"] >= 0.4)]
+        cand = sc.loc[cand, "delay_probability"].sort_values(ascending=False).index[:SHAP_MAX_FLIGHTS]
+        for j in range(0, len(cand), 5_000):
+            idx = cand[j:j + 5_000]
+            contrib = model.predict(df.loc[idx, FEATURES], num_iteration=model.best_iteration, pred_contrib=True)
+            sc.loc[idx, "top_factor"] = [LABELS.get(FEATURES[k], FEATURES[k]) for k in contrib[:, :-1].argmax(axis=1)]
+            log.info("  top factor computed for %d high-risk flights", j + len(idx))
         base_all = route_hour_baseline(train_all, df)
         sc["baseline_probability"] = np.round(base_all, 5)
         sc["model_version"] = version

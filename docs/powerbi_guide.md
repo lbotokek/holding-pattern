@@ -1,6 +1,6 @@
 # Power BI report – build guide (page by page)
 
-The semantic model is generated: tables, relationships, hierarchies, sort orders and the 46 measures of
+The semantic model is generated: tables, relationships, hierarchies, sort orders and the 44 measures of
 `powerbi/measures.dax` already exist. You only place visuals. Field notation: `Table[field]`;
 measures are in the display folders of the `Flights` table (1 Volume, 2 Punctuality, 3 Causes,
 4 Network, 5 Prediction, 6 Titles) or in `Anomalies`, `Model Metrics`, `Calibration`, `Feature Importance`.

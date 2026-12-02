@@ -37,17 +37,22 @@ The user speaks French; everything in the repo (code, object names, comments, do
 | `scripts/` | PowerShell orchestration (setup, run ETL, run tests, build ZIP, build PDF) |
 | `docs/` | spec, requirements, PROGRESS, test report, final documentation, demo script |
 
-## Key commands (run from repo root, PowerShell)
+## Key commands (run from repo root, PowerShell; python = C:\Program Files\Python312\python.exe)
 ```powershell
 python python\download.py                 # 1. extract raw data for config months
-.\scripts\setup_db.ps1                    # 2. run sql\*.sql in order (idempotent)
-.\scripts\build_ssis.ps1                  # 3. (re)generate .dtsx packages from the C# generator
-.\scripts\run_etl.ps1                     # 4. run SSIS master package via dtexec
-python python\ml\train.py                 # 5. train + evaluate + score -> mart.ml_predictions
-python python\ml\anomalies.py             #    anomaly detection -> mart.ml_anomalies
-.\scripts\run_tests.ps1                   # 6. reconciliation + DQ checks -> docs/test_report.md
+.\scripts\setup_db.ps1                    # 2. run sql\NN_*.sql in order (idempotent)
+.\scripts\build_ssis.ps1                  # 3. (re)generate + validate .dtsx from etl\ssis\generator\BuildPackages.cs
+.\scripts\run_etl.ps1 [-Force] [-NoML]    # 4. SSIS master package via dtexec (incremental by default)
+python python\ml\train.py                 #    (also run by package 05) LightGBM + baselines -> mart.ml_*
+python python\ml\anomalies.py             #    (also run by package 05) -> mart.ml_anomalies
+python python\run_tests.py                # 5. tests\etl_tests.sql -> docs\test_report.md
+python python\analysis.py                 # 6. answers to the 6 questions -> docs\findings.md
+.\scripts\build_powerbi.ps1               # 7. PBIP + TMDL model from rpt.* views and powerbi\measures.dax
+.\scripts\build_docs.ps1                  # 8. docs\documentation.md -> PDF (pandoc+typst), checks <= 5 pages
+.\scripts\make_zip.ps1                    # 9. dist\HoldingPattern_submission.zip (git archive, no raw data)
 ```
-(Commands are filled in as the steps are implemented – see PROGRESS.md for what exists.)
+SQL Agent job: `sql\agent\create_agent_job.sql` (nightly 02:00, CmdExec dtexec).
+Run a single package: `DTExec.exe /F etl\ssis\04_Fact_Load.dtsx /SET "\Package.Variables[User::ForceReload].Properties[Value];1"`.
 
 ## Conventions
 - Layers: `stage` DB (schema `stg`, raw varchar copies) → `dwh` DB (schema `dw` star schema,
@@ -79,3 +84,12 @@ python python\ml\anomalies.py             #    anomaly detection -> mart.ml_anom
 - `fact_flight` keeps all flights; weather exists only for the 30 configured airports
   (others → unknown weather member). ML uses flights departing from those 30 airports.
 - PDF built with pandoc + typst (no Word/Edge/LaTeX on the VM).
+- Power BI model generated with the TOM + TmdlSerializer from Power BI Desktop's own
+  `Microsoft.PowerBI.Tabular.dll` (valid TMDL guaranteed); visuals are built by hand (docs/powerbi_guide.md).
+- Weather matching resolved in T-SQL (prepare step); the SSIS data flow does the 4 dimension Lookups
+  (no-match → error table). Unknown aircraft tail → '?' → key -1.
+- Arrival day = previous/same/next local day that matches CRSElapsedTime (date line, overnight, DST).
+- Anomalies: robust z per hub with scale floors (4 pp delay, 2.5 pp cancel, 5 min) + Isolation Forest.
+- ML SHAP top factor only for the 20k highest-risk test flights (TreeSHAP too slow for 1M rows).
+- PowerShell 5.1 pitfall: `Get-Content -Raw` reads UTF-8 without BOM as ANSI → use
+  `[IO.File]::ReadAllText/WriteAllText` or the Edit tool for files with non-ASCII characters.
