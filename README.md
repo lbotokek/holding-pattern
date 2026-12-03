@@ -34,8 +34,8 @@ python -m pip install pandas pyarrow pyodbc sqlalchemy requests lightgbm scikit-
 | 3 | `.\scripts\build_ssis.ps1` | (re)generates and validates the SSIS packages in `etl\ssis\` |
 | 4 | `.\scripts\run_etl.ps1` | runs `00_Master.dtsx` (all ETL + ML), incremental; `-Force` reloads everything, `-NoML` skips ML |
 | 5 | `python python\run_tests.py` | reconciliation + data-quality tests → `docs\test_report.md` |
-| 6 | `.\scripts\build_powerbi.ps1` | generates the Power BI project `powerbi\HoldingPattern.pbip` |
-| 7 | open `powerbi\HoldingPattern.pbip`, *Refresh*, build visuals with `docs\powerbi_guide.md` | |
+| 6 | `.\scripts\build_powerbi.ps1` | generates the Power BI project `powerbi\HoldingPattern.pbip` (model + 9-page report) |
+| 7 | open `powerbi\HoldingPattern.pbip`, *Refresh* (Windows credentials) | pages described in `docs\powerbi_guide.md` |
 
 Scheduling: `sqlcmd -S localhost -E -C -i sql\agent\create_agent_job.sql` creates the nightly SQL Agent job.
 Moving from the 3-month MVP to the full year: set `months` in `config.yaml`, then steps 1, 4, 5.
