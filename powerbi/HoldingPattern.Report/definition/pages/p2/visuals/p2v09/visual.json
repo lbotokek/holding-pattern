@@ -1,0 +1,148 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p2v09",
+  "position": {
+    "x": 418,
+    "y": 390,
+    "z": 9000,
+    "width": 854,
+    "height": 322,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "decompositionTreeVisual",
+    "query": {
+      "queryState": {
+        "Analyze": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Flights"
+                    }
+                  },
+                  "Property": "Total Delay Minutes"
+                }
+              },
+              "queryRef": "Flights.Total Delay Minutes",
+              "nativeQueryRef": "Total Delay Minutes"
+            }
+          ]
+        },
+        "ExplainBy": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Delay Cause"
+                    }
+                  },
+                  "Property": "cause_name"
+                }
+              },
+              "queryRef": "Delay Cause.cause_name",
+              "nativeQueryRef": "cause_name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Carrier"
+                    }
+                  },
+                  "Property": "carrier_group"
+                }
+              },
+              "queryRef": "Carrier.carrier_group",
+              "nativeQueryRef": "carrier_group"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Carrier"
+                    }
+                  },
+                  "Property": "carrier_label"
+                }
+              },
+              "queryRef": "Carrier.carrier_label",
+              "nativeQueryRef": "carrier_label"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Origin Airport"
+                    }
+                  },
+                  "Property": "origin_label"
+                }
+              },
+              "queryRef": "Origin Airport.origin_label",
+              "nativeQueryRef": "origin_label"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Time"
+                    }
+                  },
+                  "Property": "part_of_day"
+                }
+              },
+              "queryRef": "Time.part_of_day",
+              "nativeQueryRef": "part_of_day"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Departure Weather"
+                    }
+                  },
+                  "Property": "dep_weather_condition"
+                }
+              },
+              "queryRef": "Departure Weather.dep_weather_condition",
+              "nativeQueryRef": "dep_weather_condition"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Where do delay minutes come from? (click + to expand)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -87,7 +87,7 @@ GO
 CREATE OR ALTER VIEW rpt.ml_anomalies AS
 SELECT a.date_key, a.airport_key AS origin_airport_key, a.iata_code, a.departures, a.dep_delay_rate, a.cancel_rate,
        a.avg_dep_delay_min, a.robust_z_delay, a.robust_z_cancel, a.robust_z_avg_delay, a.iforest_score,
-       a.is_anomaly, a.severity, a.anomaly_reason, a.main_weather
+       CAST(a.is_anomaly AS int) AS is_anomaly, a.severity, a.anomaly_reason, a.main_weather
 FROM mart.ml_anomalies a;
 GO
 CREATE OR ALTER VIEW rpt.ml_model_metrics AS

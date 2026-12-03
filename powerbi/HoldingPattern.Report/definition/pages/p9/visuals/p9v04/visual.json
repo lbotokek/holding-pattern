@@ -1,0 +1,206 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p9v04",
+  "position": {
+    "x": 10,
+    "y": 152,
+    "z": 4000,
+    "width": 1262,
+    "height": 560,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Date"
+                    }
+                  },
+                  "Property": "full_date"
+                }
+              },
+              "queryRef": "Date.full_date",
+              "nativeQueryRef": "full_date",
+              "displayName": "Date"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Carrier"
+                    }
+                  },
+                  "Property": "carrier_code"
+                }
+              },
+              "queryRef": "Carrier.carrier_code",
+              "nativeQueryRef": "carrier_code",
+              "displayName": "Carrier"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Flights"
+                    }
+                  },
+                  "Property": "flight_number"
+                }
+              },
+              "queryRef": "Flights.flight_number",
+              "nativeQueryRef": "flight_number",
+              "displayName": "Flight"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Origin Airport"
+                    }
+                  },
+                  "Property": "origin_code"
+                }
+              },
+              "queryRef": "Origin Airport.origin_code",
+              "nativeQueryRef": "origin_code",
+              "displayName": "From"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Destination Airport"
+                    }
+                  },
+                  "Property": "dest_code"
+                }
+              },
+              "queryRef": "Destination Airport.dest_code",
+              "nativeQueryRef": "dest_code",
+              "displayName": "To"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Time"
+                    }
+                  },
+                  "Property": "hour_label"
+                }
+              },
+              "queryRef": "Time.hour_label",
+              "nativeQueryRef": "hour_label",
+              "displayName": "Dep. hour"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Flights"
+                        }
+                      },
+                      "Property": "dep_delay_min"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(Flights.dep_delay_min)",
+              "nativeQueryRef": "dep_delay_min",
+              "displayName": "Dep. delay"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Flights"
+                        }
+                      },
+                      "Property": "arr_delay_min"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(Flights.arr_delay_min)",
+              "nativeQueryRef": "arr_delay_min",
+              "displayName": "Arr. delay"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Delay Cause"
+                    }
+                  },
+                  "Property": "cause_name"
+                }
+              },
+              "queryRef": "Delay Cause.cause_name",
+              "nativeQueryRef": "cause_name",
+              "displayName": "Main cause"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Departure Weather"
+                    }
+                  },
+                  "Property": "dep_flight_category"
+                }
+              },
+              "queryRef": "Departure Weather.dep_flight_category",
+              "nativeQueryRef": "dep_flight_category",
+              "displayName": "Flight category"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Flights'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

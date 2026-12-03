@@ -78,8 +78,9 @@ table Anomalies
 		sourceColumn: iforest_score
 
 	column is_anomaly
-		dataType: boolean
-		summarizeBy: none
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
 		sourceColumn: is_anomaly
 
 	column severity

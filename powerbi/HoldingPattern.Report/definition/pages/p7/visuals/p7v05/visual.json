@@ -1,0 +1,95 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p7v05",
+  "position": {
+    "x": 10,
+    "y": 160,
+    "z": 5000,
+    "width": 420,
+    "height": 272,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Flights"
+                    }
+                  },
+                  "Property": "risk_band"
+                }
+              },
+              "queryRef": "Flights.risk_band",
+              "nativeQueryRef": "risk_band",
+              "displayName": "Risk band"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Flights"
+                    }
+                  },
+                  "Property": "Avg Delay Probability"
+                }
+              },
+              "queryRef": "Flights.Avg Delay Probability",
+              "nativeQueryRef": "Avg Delay Probability",
+              "displayName": "Predicted"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Flights"
+                    }
+                  },
+                  "Property": "Actual Delay Rate (scored)"
+                }
+              },
+              "queryRef": "Flights.Actual Delay Rate (scored)",
+              "nativeQueryRef": "Actual Delay Rate (scored)",
+              "displayName": "Actual"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Predicted vs actual delay rate by risk band'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

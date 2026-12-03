@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/1.0.0/schema.json",
+  "name": "p5",
+  "displayName": "5 · Where do delays concentrate and how do they spread?",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}
