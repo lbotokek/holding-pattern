@@ -1,7 +1,16 @@
-# Power BI report – build guide (page by page)
+# Power BI report – page-by-page reference
+
+**Update 3 Dec 2026: the report is now generated** by `python/build_report.py` (PBIR format, 9 pages,
+68 visuals, checked on screen in Power BI Desktop) – nothing has to be built by hand. Open
+`powerbi\HoldingPattern.pbip`, click *Refresh now* if the visuals show *(Blank)* (Windows credentials,
+accept the unencrypted local connection). This guide remains the description of each page and the
+recipe to rebuild a visual manually. Differences from the generated report: page 1 trend starts at month
+level (one quarter of data), page 3 heatmap shows 05:00–23:59, page 5 uses a bubble chart on
+longitude/latitude (lower 48 states) coloured by delay rate and filters the delay chain on N256WN /
+15 Mar 2024 through visual filters instead of slicers.
 
 The semantic model is generated: tables, relationships, hierarchies, sort orders and the 44 measures of
-`powerbi/measures.dax` already exist. You only place visuals. Field notation: `Table[field]`;
+`powerbi/measures.dax` already exist. Field notation: `Table[field]`;
 measures are in the display folders of the `Flights` table (1 Volume, 2 Punctuality, 3 Causes,
 4 Network, 5 Prediction, 6 Titles) or in `Anomalies`, `Model Metrics`, `Calibration`, `Feature Importance`.
 

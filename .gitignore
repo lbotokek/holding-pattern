@@ -27,3 +27,4 @@ powerbi/**/.pbi/cache.abf
 # Course material (instructor's copyright) and personal working notes: kept locally, not published
 docs/course/
 PROMPT.md
+powerbi/**/.pbi/unappliedChanges.json

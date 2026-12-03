@@ -42,7 +42,36 @@
   "pageBinding": {
     "name": "drill",
     "type": "Drillthrough",
-    "parameters": []
+    "parameters": [
+      {
+        "name": "pCarrier",
+        "boundFilter": "dtCarrier",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Carrier"
+              }
+            },
+            "Property": "carrier_label"
+          }
+        }
+      },
+      {
+        "name": "pAirport",
+        "boundFilter": "dtAirport",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Origin Airport"
+              }
+            },
+            "Property": "origin_label"
+          }
+        }
+      }
+    ]
   },
   "visibility": "HiddenInViewMode"
 }

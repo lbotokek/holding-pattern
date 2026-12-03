@@ -1,29 +1,35 @@
 table Carrier
+	lineageTag: b8461cc3-b036-4788-bf2a-75b8db71d9cd
 
 	column carrier_key
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: addd5494-418c-4589-84d8-72e8643a1b62
 		summarizeBy: none
 		sourceColumn: carrier_key
 
 	column carrier_code
 		dataType: string
+		lineageTag: b119d116-a08f-4675-944e-081060142bba
 		summarizeBy: none
 		sourceColumn: carrier_code
 
 	column carrier_name
 		dataType: string
+		lineageTag: afe319bf-2aba-4d6f-b705-87b8435ef058
 		summarizeBy: none
 		sourceColumn: carrier_name
 
 	column carrier_label
 		dataType: string
+		lineageTag: adb94b8d-70fa-4929-913d-ff6c7f1ad397
 		summarizeBy: none
 		sourceColumn: carrier_label
 
 	column carrier_group
 		dataType: string
+		lineageTag: 6d3aa639-2b9b-4d35-acc6-c300e6230327
 		summarizeBy: none
 		sourceColumn: carrier_group
 

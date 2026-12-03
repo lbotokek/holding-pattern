@@ -1,62 +1,74 @@
 table Aircraft
+	lineageTag: 6382d9af-3a96-47c6-9a32-efd288ec976c
 
 	column aircraft_key
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 18f56ed6-5615-4950-a8c2-0324b835e5ac
 		summarizeBy: none
 		sourceColumn: aircraft_key
 
 	column tail_number
 		dataType: string
+		lineageTag: 02eab498-bf95-434b-bffd-6f4bad06db62
 		summarizeBy: none
 		sourceColumn: tail_number
 
 	column manufacturer
 		dataType: string
+		lineageTag: f1e74f79-a45c-4820-9d32-82c71ad03f9c
 		summarizeBy: none
 		sourceColumn: manufacturer
 
 	column manufacturer_group
 		dataType: string
+		lineageTag: f69c5815-c1a2-4486-a99c-9bb5d02357e8
 		summarizeBy: none
 		sourceColumn: manufacturer_group
 
 	column model
 		dataType: string
+		lineageTag: 9720ae2a-78f9-4bd8-965b-ea0d246e05bb
 		summarizeBy: none
 		sourceColumn: model
 
 	column engine_type
 		dataType: string
+		lineageTag: 9a6fa6a2-53eb-49d7-ba6d-69d246b0d541
 		summarizeBy: none
 		sourceColumn: engine_type
 
 	column num_seats
 		dataType: int64
 		formatString: 0
+		lineageTag: a5e89fa2-8f22-4f36-a49a-fb6fb7670ab4
 		summarizeBy: none
 		sourceColumn: num_seats
 
 	column size_class
 		dataType: string
+		lineageTag: 9280c2a1-bdb3-47c3-a9a9-21a75b79bf16
 		summarizeBy: none
 		sourceColumn: size_class
 
 	column year_built
 		dataType: int64
 		formatString: 0
+		lineageTag: 0f4ca16a-8b99-4530-ba22-f985b3c8baa5
 		summarizeBy: none
 		sourceColumn: year_built
 
 	column age_years
 		dataType: int64
 		formatString: 0
+		lineageTag: f0a40e6a-08e0-46a8-b152-b01e0e55746d
 		summarizeBy: none
 		sourceColumn: age_years
 
 	column age_group
 		dataType: string
+		lineageTag: a8ead112-66fe-4b2a-a381-912e8c6867ec
 		summarizeBy: none
 		sourceColumn: age_group
 		sortByColumn: age_group_order
@@ -65,11 +77,13 @@ table Aircraft
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 21fe2cf7-1a63-4588-837a-a6a1dd80562a
 		summarizeBy: none
 		sourceColumn: age_group_order
 
 	column registry_status
 		dataType: string
+		lineageTag: 0421794a-d579-4774-9719-97780e65ab7b
 		summarizeBy: none
 		sourceColumn: registry_status
 

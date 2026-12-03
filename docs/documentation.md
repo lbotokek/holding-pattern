@@ -82,15 +82,17 @@ Moving to the full year = edit `months` in `config.yaml` and rerun the download 
 The Power BI project (PBIP) is also generated: the semantic model (15 tables imported from the `rpt`
 views, 12 relationships, **Year > Quarter > Month > Day** and **State > Airport** hierarchies, sort orders,
 geo categories and **44 DAX measures** – on-time %, delay rate, cancellation rate, average delay, cause
-shares, rank, best/worst hour, model precision/recall…) is written in TMDL by the Tabular Object Model.
-Nine pages: **1 KPI overview** (KPI cards, trend line with drill-down to the day, carrier and hub rankings),
-**2 Delay causes** (donut, 100 % stacked bars per hub, decomposition tree), **3 Best time to fly** (hour ×
-weekday heatmap), **4 Weather impact** (binned columns, scatter of airport-days), **5 Network** (airport map
-sized by traffic and coloured by delay, propagation along the aircraft's day, delay chain of one aircraft),
-**6 Aircraft**, **7 Delay prediction**, **8 Anomalies**, and a **drill-through** *Flight detail* page.
-Slicers (month, carrier group, airport) are synchronised across pages.
+shares, rank, best/worst hour, model precision/recall…) is written in TMDL by the Tabular Object Model,
+and the report itself (9 pages, 68 visuals) in the PBIR format by `python/build_report.py`.
+Pages: **1 KPI overview** (KPI cards, trend with drill-down month → day, carrier and hub rankings),
+**2 Delay causes** (donut, 100 % stacked bars per hub, AI decomposition tree), **3 Best time to fly** (hour ×
+weekday heatmap with conditional colours), **4 Weather impact** (binned columns, scatter of airport-days),
+**5 Network** (airport bubble map coloured by delay, propagation along the aircraft's day, delay chain of
+one aircraft), **6 Aircraft**, **7 Delay prediction**, **8 Anomalies**, and a **drill-through** *Flight detail*
+page (right-click a carrier or an airport). Slicers filter by month, carrier type and airport.
 
-![Screenshot placeholder – page 1 KPI overview (replace docs/img/p1_overview.png)](img/p1_overview.png){width=49%} ![Screenshot placeholder – page 5 network (replace docs/img/p5_network.png)](img/p5_network.png){width=49%}
+![](img/p1_overview.png){width=49%} ![](img/p3_time.png){width=49%}
+![](img/p4_weather.png){width=49%} ![](img/p5_network.png){width=49%}
 
 ## Special functions: delay prediction and anomaly detection
 
@@ -108,7 +110,7 @@ last 10 days for early stopping and threshold choice), **March 2024 held out as 
 | Historical delay rate by route × departure hour (baseline) | 0.636 | 0.393 | 0.166 |
 | Logistic regression (11 features) | 0.660 | 0.419 | 0.164 |
 
-![Calibration on the test month](ml/calibration.png){width=36%} ![Feature importance (share of gain)](ml/feature_importance.png){width=46%}
+![](img/p7_prediction.png){width=49%} ![](img/p8_anomalies.png){width=49%}
 
 The model ranks flights clearly better than both baselines (AUC +0.10 over the historical rate) on
 378,291 unseen March flights. Its main drivers are the route (destination 16.6 %, origin 9.4 % of the total

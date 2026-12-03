@@ -1,86 +1,103 @@
 table Flights
+	lineageTag: ab08b686-61c3-40a5-a7ab-1dc068bc05a7
 
 	/// Number of scheduled flights.
 	measure Flights = COUNTROWS ( Flights )
 		formatString: #,0
 		displayFolder: 1 Volume
+		lineageTag: db0490e7-e3cf-430e-b765-6d031ddbfc7f
 
 	/// Flights that were neither cancelled nor diverted.
 	measure 'Operated Flights' = CALCULATE ( [Flights], Flights[is_operated] = 1 )
 		formatString: #,0
 		displayFolder: 1 Volume
+		lineageTag: 963e6c55-a70c-4634-a6a1-a80f3222ead8
 
 	/// Operated flights arriving 15 minutes late or more.
 	measure 'Delayed Flights' = SUM ( Flights[is_delayed15] )
 		formatString: #,0
 		displayFolder: 1 Volume
+		lineageTag: d4e7f483-6e1f-4385-a74d-65ffacf81d33
 
 	/// Cancelled flights.
 	measure 'Cancelled Flights' = SUM ( Flights[is_cancelled] )
 		formatString: #,0
 		displayFolder: 1 Volume
+		lineageTag: fd6256a3-1778-44db-826f-b987bae8270f
 
 	/// Share of operated flights arriving less than 15 minutes late.
 	measure 'On-time %' = DIVIDE ( [Operated Flights] - [Delayed Flights], [Operated Flights] )
 		formatString: 0.0%
 		displayFolder: 2 Punctuality
+		lineageTag: d9170b48-b232-412e-b119-b59a3368d103
 
 	/// Share of operated flights arriving 15+ minutes late.
 	measure 'Delay Rate %' = DIVIDE ( [Delayed Flights], [Operated Flights] )
 		formatString: 0.0%
 		displayFolder: 2 Punctuality
+		lineageTag: e705c486-7f30-4adf-b82f-e809a1a0d46c
 
 	/// Share of operated flights departing 15+ minutes late.
 	measure 'Departure Delay Rate %' = DIVIDE ( SUM ( Flights[is_dep_delayed15] ), [Operated Flights] )
 		formatString: 0.0%
 		displayFolder: 2 Punctuality
+		lineageTag: 1b747ff2-e2b6-4872-934d-7bf717cdeaa7
 
 	/// Cancelled flights / scheduled flights.
 	measure 'Cancellation Rate %' = DIVIDE ( [Cancelled Flights], [Flights] )
 		formatString: 0.00%
 		displayFolder: 2 Punctuality
+		lineageTag: 941344a4-b295-4dd7-9816-b9617e35545b
 
 	/// Diverted flights / scheduled flights.
 	measure 'Diversion Rate %' = DIVIDE ( SUM ( Flights[is_diverted] ), [Flights] )
 		formatString: 0.00%
 		displayFolder: 2 Punctuality
+		lineageTag: 9932feb8-23e9-4a05-a5ab-fa60c92036f0
 
 	/// Average arrival delay of operated flights (early arrivals count as negative).
 	measure 'Avg Arrival Delay (min)' = AVERAGE ( Flights[arr_delay_min] )
 		formatString: #,0.0
 		displayFolder: 2 Punctuality
+		lineageTag: d5b61ff2-5df7-4056-90c5-bca86ae48888
 
 	/// Average departure delay of operated flights.
 	measure 'Avg Departure Delay (min)' = AVERAGE ( Flights[dep_delay_min] )
 		formatString: #,0.0
 		displayFolder: 2 Punctuality
+		lineageTag: 80d11ac9-fb59-498a-b0de-ab4c4b540ace
 
 	/// Average arrival delay of the delayed flights only (severity of delays).
 	measure 'Avg Delay When Delayed (min)' = CALCULATE ( AVERAGE ( Flights[arr_delay_min] ), Flights[is_delayed15] = 1 )
 		formatString: #,0.0
 		displayFolder: 2 Punctuality
+		lineageTag: 0a0a2b4c-8951-4fed-89e5-2ff80c38576c
 
 	/// Delay rate of the current selection minus the delay rate of the whole network, in percentage points.
 	measure 'Delay Rate vs Network (pp)' = 100 * ( [Delay Rate %] - CALCULATE ( [Delay Rate %], REMOVEFILTERS ( 'Origin Airport' ), REMOVEFILTERS ( Carrier ) ) )
 		formatString: +0.0;-0.0;0.0
 		displayFolder: 2 Punctuality
+		lineageTag: b4b5dac6-ac83-48c6-a015-4c5fc4b43ee4
 
 	/// Rank of the carrier by on-time %, 1 = most punctual.
 	measure 'Carrier Rank (On-time)' = IF ( HASONEVALUE ( Carrier[carrier_label] ), RANKX ( ALL ( Carrier[carrier_label] ), [On-time %], , DESC ) )
 		formatString: 0
 		displayFolder: 2 Punctuality
+		lineageTag: 797c5010-4745-4920-91c7-470633ec2bb8
 
 	/// Departure hour with the lowest delay rate in the current selection (hours with at least 100 operated flights).
 	measure 'Best Departure Hour' =
 			VAR t = ADDCOLUMNS ( VALUES ( 'Time'[hour_label] ), "@rate", [Delay Rate %], "@n", [Operated Flights] )
 			RETURN MAXX ( TOPN ( 1, FILTER ( t, [@n] >= 100 ), [@rate], ASC ), 'Time'[hour_label] )
 		displayFolder: 2 Punctuality
+		lineageTag: a118b0af-f1f7-45e5-b57e-8089d7ecab2c
 
 	/// Departure hour with the highest delay rate in the current selection (hours with at least 100 operated flights).
 	measure 'Worst Departure Hour' =
 			VAR t = ADDCOLUMNS ( VALUES ( 'Time'[hour_label] ), "@rate", [Delay Rate %], "@n", [Operated Flights] )
 			RETURN MAXX ( TOPN ( 1, FILTER ( t, [@n] >= 100 ), [@rate], DESC ), 'Time'[hour_label] )
 		displayFolder: 2 Punctuality
+		lineageTag: 4f31bccb-a4ab-47f1-bf17-6734fbfb7feb
 
 	/// Dynamic title: scope of the current filters.
 	measure 'Selection Title' =
@@ -88,6 +105,7 @@ table Flights
 			VAR a = IF ( ISFILTERED ( 'Origin Airport'[origin_label] ), SELECTEDVALUE ( 'Origin Airport'[origin_label], "several airports" ), "all airports" )
 			RETURN "Flights from " & a & ", " & c & " - " & FORMAT ( [Flights], "#,0" ) & " flights"
 		displayFolder: 6 Titles
+		lineageTag: 58048dc3-f3b7-4d0f-859e-0c7400a738b3
 
 	/// Delay minutes attributed to a cause by the carriers (delayed flights only).
 	measure 'Total Delay Minutes' =
@@ -95,76 +113,91 @@ table Flights
 			    + SUM ( Flights[security_delay_min] ) + SUM ( Flights[late_aircraft_delay_min] )
 		formatString: #,0
 		displayFolder: 3 Causes
+		lineageTag: da4601a7-7cfd-40b5-8a6b-31d8631c9b4a
 
 	/// Share of delay minutes caused by the airline (crew, maintenance, cleaning, fuelling...).
 	measure 'Carrier Delay %' = DIVIDE ( SUM ( Flights[carrier_delay_min] ), [Total Delay Minutes] )
 		formatString: 0.0%
 		displayFolder: 3 Causes
+		lineageTag: 0207e42d-9946-4849-9bbf-4dadd7e145f4
 
 	/// Share of delay minutes caused by extreme weather.
 	measure 'Weather Delay %' = DIVIDE ( SUM ( Flights[weather_delay_min] ), [Total Delay Minutes] )
 		formatString: 0.0%
 		displayFolder: 3 Causes
+		lineageTag: ae92ce9e-8210-4d2c-994f-dbcf64d86062
 
 	/// Share of delay minutes caused by the National Aviation System (air traffic control, non-extreme weather, volume).
 	measure 'NAS Delay %' = DIVIDE ( SUM ( Flights[nas_delay_min] ), [Total Delay Minutes] )
 		formatString: 0.0%
 		displayFolder: 3 Causes
+		lineageTag: e16eddf3-0090-44c2-a21c-cb8ee4d85475
 
 	/// Share of delay minutes caused by security.
 	measure 'Security Delay %' = DIVIDE ( SUM ( Flights[security_delay_min] ), [Total Delay Minutes] )
 		formatString: 0.0%
 		displayFolder: 3 Causes
+		lineageTag: 04a20177-f6bc-4e2f-8112-fa12e46155f6
 
 	/// Share of delay minutes propagated from a previous late flight of the same aircraft.
 	measure 'Late Aircraft Delay %' = DIVIDE ( SUM ( Flights[late_aircraft_delay_min] ), [Total Delay Minutes] )
 		formatString: 0.0%
 		displayFolder: 3 Causes
+		lineageTag: 427b49e9-195e-47b5-81bf-44290b84218c
 
 	/// Use with 'Delay Cause'[cause_name] on the legend: minutes of the selected cause (dominant cause per flight).
 	measure 'Delay Minutes' = SUM ( Flights[arr_delay_min] )
 		formatString: #,0
 		displayFolder: 3 Causes
+		lineageTag: ccb41874-e373-4119-a6a3-6496e0c31a6b
 
 	/// Average scheduled ground time between two legs of the same aircraft.
 	measure 'Avg Scheduled Turn (min)' = AVERAGE ( Flights[sched_turn_min] )
 		formatString: #,0
 		displayFolder: 4 Network
+		lineageTag: 801271b8-7932-4c29-a7a4-6785c2bbea53
 
 	/// Share of delayed flights whose dominant cause is a late-arriving aircraft (delay propagation).
 	measure 'Late Aircraft Share of Delayed Flights' = DIVIDE ( CALCULATE ( [Delayed Flights], 'Delay Cause'[cause_code] = "LATE_AIRCRAFT" ), [Delayed Flights] )
 		formatString: 0.0%
 		displayFolder: 4 Network
+		lineageTag: 55264c77-b23c-4748-a79c-5059fd4d22c6
 
 	/// Average predicted probability of a 15+ minute arrival delay (LightGBM).
 	measure 'Avg Delay Probability' = AVERAGE ( Flights[delay_probability] )
 		formatString: 0.0%
 		displayFolder: 5 Prediction
+		lineageTag: 3af0e85d-f4fd-46aa-b147-dccc0a5c2eb2
 
 	/// Historical delay rate of the route x departure hour (baseline model).
 	measure 'Avg Baseline Probability' = AVERAGE ( Flights[baseline_probability] )
 		formatString: 0.0%
 		displayFolder: 5 Prediction
+		lineageTag: 8e8d37a7-0c38-4981-b60a-a1360c9569c2
 
 	/// Flights with a model score (departures from the 30 hub airports).
 	measure 'Scored Flights' = CALCULATE ( [Flights], NOT ISBLANK ( Flights[delay_probability] ) )
 		formatString: #,0
 		displayFolder: 5 Prediction
+		lineageTag: 6e4e9505-0e77-4a65-9d81-712bbfea7c9d
 
 	/// Observed delay rate of the scored, operated flights (compare with Avg Delay Probability).
 	measure 'Actual Delay Rate (scored)' = CALCULATE ( [Delay Rate %], NOT ISBLANK ( Flights[delay_probability] ) )
 		formatString: 0.0%
 		displayFolder: 5 Prediction
+		lineageTag: d9e09935-a89e-4c46-8bcd-196e72abfe3c
 
 	/// Flights with a predicted delay probability of 40% or more.
 	measure 'High-risk Flights' = CALCULATE ( [Flights], Flights[risk_band] IN { "High", "Very high" } )
 		formatString: #,0
 		displayFolder: 5 Prediction
+		lineageTag: b795e37d-50f6-4e21-a467-b5b4f6fa4ac7
 
 	/// Observed delay rate of the flights flagged High / Very high risk (hit rate of the model).
 	measure 'Delay Rate of High-risk Flights' = CALCULATE ( [Delay Rate %], Flights[risk_band] IN { "High", "Very high" } )
 		formatString: 0.0%
 		displayFolder: 5 Prediction
+		lineageTag: 75b38dc9-c8eb-4122-a3a8-78cd642da6fb
 
 	/// Among operated flights predicted delayed, share actually delayed.
 	measure 'Model Precision' =
@@ -174,6 +207,7 @@ table Flights
 			)
 		formatString: 0.0%
 		displayFolder: 5 Prediction
+		lineageTag: 9e3a690b-2301-4c6c-bc4e-055a86647333
 
 	/// Among delayed scored flights, share the model predicted as delayed.
 	measure 'Model Recall' =
@@ -183,18 +217,23 @@ table Flights
 			)
 		formatString: 0.0%
 		displayFolder: 5 Prediction
+		lineageTag: b8dd421f-0ec5-4083-8824-3f2eeae4dbd4
 
 	column flight_key
 		dataType: int64
 		isHidden
 		formatString: 0
-		summarizeBy: none
+		lineageTag: 8bedc42e-adbb-405a-bb68-11b35af67001
+		summarizeBy: sum
 		sourceColumn: flight_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column date_key
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 8c47344c-1191-4ccb-9ff1-9f1b2d42c3eb
 		summarizeBy: none
 		sourceColumn: date_key
 
@@ -202,6 +241,7 @@ table Flights
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 9acb2865-e10d-469f-938b-4084da2e77c0
 		summarizeBy: none
 		sourceColumn: sched_dep_time_key
 
@@ -209,6 +249,7 @@ table Flights
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: b7acefe9-461c-49a6-9f06-2767f264194c
 		summarizeBy: none
 		sourceColumn: carrier_key
 
@@ -216,6 +257,7 @@ table Flights
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 1268ade3-9bf4-4d7c-95fa-06573d63838f
 		summarizeBy: none
 		sourceColumn: origin_airport_key
 
@@ -223,6 +265,7 @@ table Flights
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: f1bd4759-6f60-47e3-972e-8abe821eee63
 		summarizeBy: none
 		sourceColumn: dest_airport_key
 
@@ -230,6 +273,7 @@ table Flights
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 627a8aa0-6b2d-46a0-ba36-3aa8c7a5b8c8
 		summarizeBy: none
 		sourceColumn: aircraft_key
 
@@ -237,6 +281,7 @@ table Flights
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 19948409-d682-4985-8cee-a735af36d2cd
 		summarizeBy: none
 		sourceColumn: dep_weather_key
 
@@ -244,96 +289,126 @@ table Flights
 		dataType: int64
 		isHidden
 		formatString: 0
-		summarizeBy: none
+		lineageTag: 8e0bbaf8-2c02-4532-83c3-3d7f6bb909ee
+		summarizeBy: sum
 		sourceColumn: arr_weather_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column delay_cause_key
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: b7d0144a-a66c-4adf-91f9-5bc0e1fd848a
 		summarizeBy: none
 		sourceColumn: delay_cause_key
 
 	column flight_number
 		dataType: string
+		lineageTag: 309c0346-7c4f-4d80-bab1-a0bfb70d4c9b
 		summarizeBy: none
 		sourceColumn: flight_number
 
 	column tail_number
 		dataType: string
+		lineageTag: e98f715c-8539-4151-86be-90d81488f139
 		summarizeBy: none
 		sourceColumn: tail_number
 
 	column sched_dep_local
 		dataType: dateTime
 		formatString: yyyy-mm-dd hh:nn
+		lineageTag: db1471a9-8229-4684-941d-8e7474eb022a
 		summarizeBy: none
 		sourceColumn: sched_dep_local
+
+		variation Variation
+			isDefault
+			relationship: 84755116-373f-453c-8711-d4dadc6cf841
+			defaultHierarchy: LocalDateTable_983d3d1d-f29e-4748-948d-bc347b07b9ca.'Date Hierarchy'
 
 	column sched_dep_utc
 		dataType: dateTime
 		isHidden
 		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 827f4ac0-cdc1-4d26-a088-d5da085dbdeb
 		summarizeBy: none
 		sourceColumn: sched_dep_utc
+
+		variation Variation
+			isDefault
+			relationship: d3ba486b-f11a-4946-8cbe-db01e770a756
+			defaultHierarchy: LocalDateTable_0f231f85-fa4f-40c9-828f-901ed585701f.'Date Hierarchy'
 
 	column dep_hour
 		dataType: int64
 		formatString: 0
-		summarizeBy: none
+		lineageTag: e7a940cb-9638-402b-bf73-99771eb07998
+		summarizeBy: sum
 		sourceColumn: dep_hour
+
+		annotation SummarizationSetBy = Automatic
 
 	column dep_delay_min
 		dataType: int64
 		formatString: 0
+		lineageTag: 4216b0bf-f62a-4f3b-a59a-d6a2fa033e0e
 		summarizeBy: sum
 		sourceColumn: dep_delay_min
 
 	column arr_delay_min
 		dataType: int64
 		formatString: 0
+		lineageTag: 0e93dd20-bc92-4408-8961-ad491986ba7a
 		summarizeBy: sum
 		sourceColumn: arr_delay_min
 
 	column taxi_out_min
 		dataType: int64
 		formatString: 0
+		lineageTag: f712c9b5-3782-40dc-8129-5b43434b8aa3
 		summarizeBy: sum
 		sourceColumn: taxi_out_min
 
 	column distance_mi
 		dataType: int64
 		formatString: 0
+		lineageTag: 50d3f4f5-a7ee-4698-9fec-90078395a450
 		summarizeBy: sum
 		sourceColumn: distance_mi
 
 	column carrier_delay_min
 		dataType: int64
 		formatString: 0
+		lineageTag: 071a0167-80ff-472d-bd75-d90f3980f943
 		summarizeBy: sum
 		sourceColumn: carrier_delay_min
 
 	column weather_delay_min
 		dataType: int64
 		formatString: 0
+		lineageTag: 55db7cea-47e8-45ec-a5d3-c2c1008e4604
 		summarizeBy: sum
 		sourceColumn: weather_delay_min
 
 	column nas_delay_min
 		dataType: int64
 		formatString: 0
+		lineageTag: 687329d1-691b-46b7-b5bb-e951a0d2c47f
 		summarizeBy: sum
 		sourceColumn: nas_delay_min
 
 	column security_delay_min
 		dataType: int64
 		formatString: 0
+		lineageTag: 18e3be3e-fc8c-4a0c-b485-d14b05e2923c
 		summarizeBy: sum
 		sourceColumn: security_delay_min
 
 	column late_aircraft_delay_min
 		dataType: int64
 		formatString: 0
+		lineageTag: 7e2bdba5-0179-4551-82d5-f3e22bdc1d60
 		summarizeBy: sum
 		sourceColumn: late_aircraft_delay_min
 
@@ -341,6 +416,7 @@ table Flights
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 3deb6848-1b96-48d1-abf9-a9b7eb176f45
 		summarizeBy: sum
 		sourceColumn: is_delayed15
 
@@ -348,6 +424,7 @@ table Flights
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 3e4ff3ec-96d2-4b82-af27-5dd67dc09a97
 		summarizeBy: sum
 		sourceColumn: is_dep_delayed15
 
@@ -355,6 +432,7 @@ table Flights
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 7759f03c-7af8-4a5a-b9b3-1094354a7494
 		summarizeBy: sum
 		sourceColumn: is_cancelled
 
@@ -362,6 +440,7 @@ table Flights
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: c721e5c3-8fbe-4056-bb29-7002538986f9
 		summarizeBy: sum
 		sourceColumn: is_diverted
 
@@ -369,42 +448,55 @@ table Flights
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: fa9c2892-33a3-4938-aeca-a655e6747cfa
 		summarizeBy: sum
 		sourceColumn: is_operated
 
 	column leg_of_day
 		dataType: int64
 		formatString: 0
-		summarizeBy: none
+		lineageTag: 7668e4fa-71cd-4977-b5d5-e4ce5ca5202f
+		summarizeBy: sum
 		sourceColumn: leg_of_day
+
+		annotation SummarizationSetBy = Automatic
 
 	column sched_turn_min
 		dataType: int64
 		formatString: 0
+		lineageTag: 6a5759ac-cf23-4511-8cb9-b23de152cb33
 		summarizeBy: sum
 		sourceColumn: sched_turn_min
 
 	column delay_probability
 		dataType: double
 		formatString: 0.0%
-		summarizeBy: average
+		lineageTag: 1c75bd0a-27d9-4d89-a70c-77ebd942ec10
+		summarizeBy: sum
 		sourceColumn: delay_probability
+
+		annotation SummarizationSetBy = Automatic
 
 	column baseline_probability
 		dataType: double
 		formatString: 0.0%
-		summarizeBy: average
+		lineageTag: ffdb82d5-e375-46fd-b888-02db6a7152b7
+		summarizeBy: sum
 		sourceColumn: baseline_probability
+
+		annotation SummarizationSetBy = Automatic
 
 	column predicted_delayed
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: ea1c5472-f894-4fe2-a8c6-30728a648f9e
 		summarizeBy: sum
 		sourceColumn: predicted_delayed
 
 	column risk_band
 		dataType: string
+		lineageTag: a06fb4f5-c10f-46d6-9694-c628fb635d4f
 		summarizeBy: none
 		sourceColumn: risk_band
 		sortByColumn: risk_band_order
@@ -413,16 +505,21 @@ table Flights
 		dataType: int64
 		isHidden
 		formatString: 0
-		summarizeBy: none
+		lineageTag: 6875d731-d536-4d85-896e-7511764b6f20
+		summarizeBy: sum
 		sourceColumn: risk_band_order
+
+		annotation SummarizationSetBy = Automatic
 
 	column top_factor
 		dataType: string
+		lineageTag: 8651055c-d7ad-48eb-9335-3f39196c5363
 		summarizeBy: none
 		sourceColumn: top_factor
 
 	column ml_dataset
 		dataType: string
+		lineageTag: 31ad00ec-6890-4ce6-aaac-bf721bc50255
 		summarizeBy: none
 		sourceColumn: ml_dataset
 

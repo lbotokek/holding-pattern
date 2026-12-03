@@ -1,29 +1,35 @@
 table 'Delay Cause'
+	lineageTag: 3e72f41d-28d2-4663-88e4-854a429f05d9
 
 	column delay_cause_key
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 1a1fadf7-7ff3-47f5-8e80-394fd51adc83
 		summarizeBy: none
 		sourceColumn: delay_cause_key
 
 	column cause_code
 		dataType: string
+		lineageTag: 7b92afdb-cfed-4c6e-a9ff-f488d8914a16
 		summarizeBy: none
 		sourceColumn: cause_code
 
 	column cause_name
 		dataType: string
+		lineageTag: 5fbf6241-7a83-4490-903d-a6bd20b0ad47
 		summarizeBy: none
 		sourceColumn: cause_name
 
 	column flight_status
 		dataType: string
+		lineageTag: 9408f05f-8aad-4cc3-97fa-1f1bc2ace850
 		summarizeBy: none
 		sourceColumn: flight_status
 
 	column responsibility
 		dataType: string
+		lineageTag: a4d6ea42-3568-4a90-a9e2-0620c91f2ec3
 		summarizeBy: none
 		sourceColumn: responsibility
 

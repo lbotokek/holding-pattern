@@ -1,9 +1,11 @@
 table 'Daily Airport'
+	lineageTag: b736118b-83b5-46ca-9fe2-1fb3bb9f0c9f
 
 	column date_key
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 9f65d39a-52f3-484e-ac24-ce5c6ae51350
 		summarizeBy: none
 		sourceColumn: date_key
 
@@ -11,127 +13,159 @@ table 'Daily Airport'
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 914bee3c-17ee-44bf-8fa6-a737053fcf62
 		summarizeBy: none
 		sourceColumn: airport_key
 
 	column iata_code
 		dataType: string
+		lineageTag: 7c89f92d-f3ae-4207-b788-cfa1c293598a
 		summarizeBy: none
 		sourceColumn: iata_code
 
 	column departures
 		dataType: int64
 		formatString: 0
+		lineageTag: 09edbe2f-0ad8-4bad-9faa-11e9e2192e63
 		summarizeBy: sum
 		sourceColumn: departures
 
 	column dep_delayed15
 		dataType: int64
 		formatString: 0
+		lineageTag: 7f892474-e5ce-423d-b824-efaf6012ab74
 		summarizeBy: sum
 		sourceColumn: dep_delayed15
 
 	column arr_delayed15
 		dataType: int64
 		formatString: 0
+		lineageTag: 2cbaac20-5cc7-4218-ba51-ed376940176f
 		summarizeBy: sum
 		sourceColumn: arr_delayed15
 
 	column cancelled
 		dataType: int64
 		formatString: 0
+		lineageTag: 35620446-c0ca-42f4-8d81-7afb6f95e211
 		summarizeBy: sum
 		sourceColumn: cancelled
 
 	column diverted
 		dataType: int64
 		formatString: 0
+		lineageTag: 215922ef-7fe2-4c6e-b18d-919a036e2f28
 		summarizeBy: sum
 		sourceColumn: diverted
 
 	column avg_dep_delay_min
 		dataType: double
+		lineageTag: f17f9aa3-3c7e-48cc-a5b7-475a62ce9ca8
 		summarizeBy: sum
 		sourceColumn: avg_dep_delay_min
 
 	column avg_arr_delay_min
 		dataType: double
+		lineageTag: 7c328b6d-bc8c-4501-82af-f02ad755978e
 		summarizeBy: sum
 		sourceColumn: avg_arr_delay_min
 
 	column p90_dep_delay_min
 		dataType: double
+		lineageTag: 77f4ebaa-455a-4831-a12f-a96e1d063475
 		summarizeBy: sum
 		sourceColumn: p90_dep_delay_min
 
 	column carrier_delay_min
 		dataType: int64
 		formatString: 0
+		lineageTag: 941dc0d2-3056-47e4-94d2-985a70774252
 		summarizeBy: sum
 		sourceColumn: carrier_delay_min
 
 	column weather_delay_min
 		dataType: int64
 		formatString: 0
+		lineageTag: 4451c05d-0c39-4019-a396-5940031aaa1e
 		summarizeBy: sum
 		sourceColumn: weather_delay_min
 
 	column nas_delay_min
 		dataType: int64
 		formatString: 0
+		lineageTag: fb472554-be63-43a9-8f69-5dcc774121c7
 		summarizeBy: sum
 		sourceColumn: nas_delay_min
 
 	column security_delay_min
 		dataType: int64
 		formatString: 0
+		lineageTag: 8e2c3097-3f56-499a-9fc6-ab78d6bda8e6
 		summarizeBy: sum
 		sourceColumn: security_delay_min
 
 	column late_aircraft_delay_min
 		dataType: int64
 		formatString: 0
+		lineageTag: 6a5e8931-ef1a-484d-ac23-f2428682fa7e
 		summarizeBy: sum
 		sourceColumn: late_aircraft_delay_min
 
 	column dep_delay_rate
 		dataType: double
 		formatString: 0.0%
-		summarizeBy: average
+		lineageTag: 589a8303-4923-48b6-a3a4-c4398f18c5f2
+		summarizeBy: sum
 		sourceColumn: dep_delay_rate
+
+		annotation SummarizationSetBy = Automatic
 
 	column cancel_rate
 		dataType: double
 		formatString: 0.0%
-		summarizeBy: average
+		lineageTag: c75a6a44-705c-4fcd-8619-7852e2fcaef8
+		summarizeBy: sum
 		sourceColumn: cancel_rate
+
+		annotation SummarizationSetBy = Automatic
 
 	column ifr_hours
 		dataType: int64
 		formatString: 0
-		summarizeBy: none
+		lineageTag: d7aa9e4f-48d5-4471-a399-34beb6a6ad2d
+		summarizeBy: sum
 		sourceColumn: ifr_hours
+
+		annotation SummarizationSetBy = Automatic
 
 	column thunderstorm_hours
 		dataType: int64
 		formatString: 0
-		summarizeBy: none
+		lineageTag: d2630952-5e85-464a-861f-e6b75a20f30c
+		summarizeBy: sum
 		sourceColumn: thunderstorm_hours
+
+		annotation SummarizationSetBy = Automatic
 
 	column snow_hours
 		dataType: int64
 		formatString: 0
-		summarizeBy: none
+		lineageTag: b505e57e-4550-4537-bd95-0052ad166b2c
+		summarizeBy: sum
 		sourceColumn: snow_hours
+
+		annotation SummarizationSetBy = Automatic
 
 	column max_gust_kt
 		dataType: int64
 		formatString: 0
+		lineageTag: 639baa1a-48e9-4fe7-b91d-0ea84e18a76d
 		summarizeBy: sum
 		sourceColumn: max_gust_kt
 
 	column min_visibility_mi
 		dataType: double
+		lineageTag: da6c9ccd-d041-44d0-b5ff-f289b32c2c82
 		summarizeBy: sum
 		sourceColumn: min_visibility_mi
 
@@ -139,11 +173,18 @@ table 'Daily Airport'
 		dataType: dateTime
 		isHidden
 		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 30e47905-7ed6-4c58-af70-cde723dd279c
 		summarizeBy: none
 		sourceColumn: refreshed_at
 
+		variation Variation
+			isDefault
+			relationship: a0772968-fe8f-410c-a0bc-c2f9b6f70b6e
+			defaultHierarchy: LocalDateTable_a6292097-8152-4262-92ac-d436effe19bb.'Date Hierarchy'
+
 	column anomaly_severity
 		dataType: string
+		lineageTag: 0abd54aa-4236-47fe-ab86-0cf1b448234a
 		summarizeBy: none
 		sourceColumn: anomaly_severity
 

@@ -1,41 +1,49 @@
 table Calibration
+	lineageTag: ff171901-9fca-4d08-a71e-fca728f00eb4
 
 	/// Observed delay rate in a calibration bin.
 	measure 'Observed Rate' = AVERAGE ( Calibration[observed_rate] )
 		formatString: 0.0%
 		displayFolder: Model
+		lineageTag: 708f1860-2390-492f-837d-d03f5f096cbe
 
 	/// Mean predicted probability in a calibration bin.
 	measure 'Mean Predicted' = AVERAGE ( Calibration[mean_predicted] )
 		formatString: 0.0%
 		displayFolder: Model
+		lineageTag: 432e427a-030f-440f-ba1d-937dbef5c187
 
 	column model_name
 		dataType: string
+		lineageTag: 749cc7b0-8a68-4761-9ea2-76736754aeb8
 		summarizeBy: none
 		sourceColumn: model_name
 
 	column bin_no
 		dataType: int64
 		formatString: 0
+		lineageTag: 6904090a-9f58-482f-b8cd-e03554dbd013
 		summarizeBy: none
 		sourceColumn: bin_no
 
 	column mean_predicted
 		dataType: double
 		formatString: 0.0%
+		lineageTag: b1bc1764-255f-4eec-a84b-48a634118b84
 		summarizeBy: average
 		sourceColumn: mean_predicted
 
 	column observed_rate
 		dataType: double
 		formatString: 0.0%
+		lineageTag: ff819db1-2366-4d39-96c0-2ddd43189c57
 		summarizeBy: average
 		sourceColumn: observed_rate
 
 	column n_flights
 		dataType: int64
 		formatString: 0
+		lineageTag: a5ec5af8-ce46-4bc3-97b6-eefcf5d34962
 		summarizeBy: sum
 		sourceColumn: n_flights
 

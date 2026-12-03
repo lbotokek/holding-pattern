@@ -169,16 +169,9 @@ $utf8 = New-Object System.Text.UTF8Encoding($false)
 [IO.File]::WriteAllText((Join-Path $smDir "definition.pbism"), '{ "version": "4.2", "settings": {} }', $utf8)
 [IO.File]::WriteAllText((Join-Path $pbi "HoldingPattern.pbip"),
   '{ "version": "1.0", "artifacts": [ { "report": { "path": "HoldingPattern.Report" } } ], "settings": { "enableAutoRecovery": true } }', $utf8)
-[IO.File]::WriteAllText((Join-Path $rpDir "definition.pbir"),
-  '{ "version": "4.0", "datasetReference": { "byPath": { "path": "../HoldingPattern.SemanticModel" } } }', $utf8)
-if (-not (Test-Path (Join-Path $rpDir "report.json")) -and -not (Test-Path (Join-Path $rpDir "definition"))) {
-  $pages = @("1 KPI Overview","2 Delay Causes","3 Best Time to Fly","4 Weather Impact","5 Network & Propagation","6 Aircraft","7 Delay Prediction","8 Anomalies","Flight Detail")
-  $sections = for ($k = 0; $k -lt $pages.Count; $k++) {
-    '{"config":"{}","displayName":"' + $pages[$k] + '","displayOption":1,"filters":"[]","height":720.00,"name":"Section' + $k + '","ordinal":' + $k + ',"visualContainers":[],"width":1280.00}'
-  }
-  $report = '{"config":"{\"version\":\"5.59\",\"activeSectionIndex\":0,\"defaultDrillFilterOtherVisuals\":true,\"settings\":{\"useNewFilterPaneExperience\":true,\"allowChangeFilterTypes\":true,\"useStylableVisualContainerHeader\":true}}","layoutOptimization":0,"resourcePackages":[],"sections":[' + ($sections -join ",") + ']}'
-  [IO.File]::WriteAllText((Join-Path $rpDir "report.json"), $report, $utf8)
-}
+# Report pages and visuals (PBIR format): python\build_report.py
+& "C:\Program Files\Python312\python.exe" (Join-Path $root "python\build_report.py")
+if ($LASTEXITCODE -ne 0) { throw "Report generation failed" }
 
 # round-trip check: the TMDL folder must deserialize without error
 $check = [Microsoft.AnalysisServices.Tabular.TmdlSerializer]::DeserializeDatabaseFromFolder((Join-Path $smDir "definition"))

@@ -1,62 +1,75 @@
 table 'Origin Airport'
+	lineageTag: bfadf36c-3bbd-46ab-9145-e5dc3470d301
 
 	column origin_airport_key
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 1ed0d2ea-7819-4d9a-98f6-408487a77426
 		summarizeBy: none
 		sourceColumn: origin_airport_key
 
 	column origin_code
 		dataType: string
+		lineageTag: c1537465-6de1-49ef-899b-aaef622fd454
 		summarizeBy: none
 		sourceColumn: origin_code
 
 	column origin_name
 		dataType: string
+		lineageTag: d78f4073-6fce-49a0-9120-a907df445244
 		summarizeBy: none
 		sourceColumn: origin_name
 
 	column origin_city
 		dataType: string
+		lineageTag: cc472807-6e45-4b74-8987-dced5b62e102
 		dataCategory: City
 		summarizeBy: none
 		sourceColumn: origin_city
 
 	column origin_state
 		dataType: string
+		lineageTag: 33fe1620-84b0-4cb0-8b19-eb6ad47192da
 		dataCategory: StateOrProvince
 		summarizeBy: none
 		sourceColumn: origin_state
 
 	column origin_latitude
 		dataType: double
+		lineageTag: 547b4d4a-c681-4d77-84c7-47f9483c1703
 		dataCategory: Latitude
 		summarizeBy: sum
 		sourceColumn: origin_latitude
 
 	column origin_longitude
 		dataType: double
+		lineageTag: 6b6ab71a-bcea-4f0e-a1e6-b5cc1a7252b6
 		dataCategory: Longitude
 		summarizeBy: sum
 		sourceColumn: origin_longitude
 
 	column origin_airport_class
 		dataType: string
+		lineageTag: 26b880dc-df44-4885-b440-3c1cb42bd793
 		summarizeBy: none
 		sourceColumn: origin_airport_class
 
 	column origin_label
 		dataType: string
+		lineageTag: c58242bb-eacc-43e9-9a0b-699ef17612e2
 		summarizeBy: none
 		sourceColumn: origin_label
 
 	hierarchy 'Origin Geography'
+		lineageTag: 370ac902-94b8-446b-a703-27828c7f02b4
 
 		level State
+			lineageTag: 4c4441d0-002a-44cb-9a82-509eb315eaad
 			column: origin_state
 
 		level Airport
+			lineageTag: 7633858a-e11c-4cd2-9fad-8a5885b9ca62
 			column: origin_label
 
 	partition 'Origin Airport' = m

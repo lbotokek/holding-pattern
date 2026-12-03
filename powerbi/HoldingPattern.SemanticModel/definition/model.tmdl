@@ -2,6 +2,15 @@ model Model
 	culture: en-US
 	defaultPowerBIDataSourceVersion: powerBI_V3
 	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Flights","Date","Time","Carrier","Origin Airport","Destination Airport","Aircraft","Departure Weather","Delay Cause","Daily Airport","Anomalies","Model Metrics","Feature Importance","Calibration","ETL Audit","SqlServer","SqlDatabase"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
 
 ref table Flights
 ref table Date
@@ -18,4 +27,13 @@ ref table 'Model Metrics'
 ref table 'Feature Importance'
 ref table Calibration
 ref table 'ETL Audit'
+ref table DateTableTemplate_3587428c-b3d4-4d3a-88dd-0a582f1fccb0
+ref table LocalDateTable_983d3d1d-f29e-4748-948d-bc347b07b9ca
+ref table LocalDateTable_0f231f85-fa4f-40c9-828f-901ed585701f
+ref table LocalDateTable_13a91ad6-7eff-4afb-b284-5c8b59b7688a
+ref table LocalDateTable_a6292097-8152-4262-92ac-d436effe19bb
+ref table LocalDateTable_28f49cd5-2d6e-4452-a305-43f3ec26ba59
+ref table LocalDateTable_7aed22c4-1fad-4127-af61-54a50d47137f
+
+ref cultureInfo en-US
 

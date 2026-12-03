@@ -1,48 +1,57 @@
 table 'Destination Airport'
+	lineageTag: 28c20ac5-d60e-480e-8ca8-520ebebe847c
 
 	column dest_airport_key
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: a814d9ac-3a02-4e21-8009-dbf5391e22ff
 		summarizeBy: none
 		sourceColumn: dest_airport_key
 
 	column dest_code
 		dataType: string
+		lineageTag: fffbb96d-d9fc-4ba9-9fb7-58a00ad6738a
 		summarizeBy: none
 		sourceColumn: dest_code
 
 	column dest_name
 		dataType: string
+		lineageTag: 6fc6ad31-09e5-489a-a698-19b157606502
 		summarizeBy: none
 		sourceColumn: dest_name
 
 	column dest_city
 		dataType: string
+		lineageTag: 20e34ff8-43e6-4d3c-87c2-734021b41d5a
 		dataCategory: City
 		summarizeBy: none
 		sourceColumn: dest_city
 
 	column dest_state
 		dataType: string
+		lineageTag: 867c1cab-f599-4b5f-bed6-91f0c11cb115
 		dataCategory: StateOrProvince
 		summarizeBy: none
 		sourceColumn: dest_state
 
 	column dest_latitude
 		dataType: double
+		lineageTag: ed19afad-7c0e-4fb7-927e-bb92462f1588
 		dataCategory: Latitude
 		summarizeBy: sum
 		sourceColumn: dest_latitude
 
 	column dest_longitude
 		dataType: double
+		lineageTag: 1a156fbf-99d8-451f-8699-4a53fbaad24d
 		dataCategory: Longitude
 		summarizeBy: sum
 		sourceColumn: dest_longitude
 
 	column dest_airport_class
 		dataType: string
+		lineageTag: b98f0784-09db-4850-b4b5-e294ca55d99e
 		summarizeBy: none
 		sourceColumn: dest_airport_class
 

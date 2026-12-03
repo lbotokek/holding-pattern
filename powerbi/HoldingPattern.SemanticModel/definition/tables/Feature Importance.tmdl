@@ -1,28 +1,34 @@
 table 'Feature Importance'
+	lineageTag: f23da85e-1b5d-4a3c-a994-f710f6f32217
 
 	/// Share of total LightGBM gain (%).
 	measure 'Importance %' = SUM ( 'Feature Importance'[importance_pct] )
 		formatString: 0.0
 		displayFolder: Model
+		lineageTag: 5897a778-98c9-4c33-9369-d7738808a8a0
 
 	column feature
 		dataType: string
+		lineageTag: 53ac3683-ba8e-4e0e-ab4c-8720e40be1f8
 		summarizeBy: none
 		sourceColumn: feature
 
 	column feature_group
 		dataType: string
+		lineageTag: 7c0a6426-54fd-432c-94bd-d13f3a8a2d41
 		summarizeBy: none
 		sourceColumn: feature_group
 
 	column importance_pct
 		dataType: double
+		lineageTag: 713c505a-60d9-41d3-bba9-20a85f8e6712
 		summarizeBy: sum
 		sourceColumn: importance_pct
 
 	column importance_rank
 		dataType: int64
 		formatString: 0
+		lineageTag: fd25885d-5907-41a6-b899-7829361d59da
 		summarizeBy: none
 		sourceColumn: importance_rank
 

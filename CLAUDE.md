@@ -47,7 +47,7 @@ python python\ml\train.py                 #    (also run by package 05) LightGBM
 python python\ml\anomalies.py             #    (also run by package 05) -> mart.ml_anomalies
 python python\run_tests.py                # 5. tests\etl_tests.sql -> docs\test_report.md
 python python\analysis.py                 # 6. answers to the 6 questions -> docs\findings.md
-.\scripts\build_powerbi.ps1               # 7. PBIP + TMDL model from rpt.* views and powerbi\measures.dax
+.\scripts\build_powerbi.ps1               # 7. PBIP: TMDL model (rpt.* views, measures.dax) + report (python\build_report.py)
 .\scripts\build_docs.ps1                  # 8. docs\documentation.md -> PDF (pandoc+typst), checks <= 5 pages
 .\scripts\make_zip.ps1                    # 9. dist\HoldingPattern_submission.zip (git archive, no raw data)
 ```
@@ -86,7 +86,11 @@ Run a single package: `DTExec.exe /F etl\ssis\04_Fact_Load.dtsx /SET "\Package.V
   (others → unknown weather member). ML uses flights departing from those 30 airports.
 - PDF built with pandoc + typst (no Word/Edge/LaTeX on the VM).
 - Power BI model generated with the TOM + TmdlSerializer from Power BI Desktop's own
-  `Microsoft.PowerBI.Tabular.dll` (valid TMDL guaranteed); visuals are built by hand (docs/powerbi_guide.md).
+  `Microsoft.PowerBI.Tabular.dll` (valid TMDL guaranteed). Report pages/visuals generated in PBIR format
+  (`python/build_report.py`, schema versions 1.0.0, theme Fluent2-CY26SU10 copied from the Desktop install);
+  the legacy report.json route failed to load. Verified on screen 3 Dec 2026.
+- GUI checks via computer use: Power BI Desktop ribbon/dialog clicks sometimes need a mouse_move first;
+  the user's Remote Desktop mouse resets the cursor – ask them to keep it off the VM window.
 - Weather matching resolved in T-SQL (prepare step); the SSIS data flow does the 4 dimension Lookups
   (no-match → error table). Unknown aircraft tail → '?' → key -1.
 - Arrival day = previous/same/next local day that matches CRSElapsedTime (date line, overnight, DST).

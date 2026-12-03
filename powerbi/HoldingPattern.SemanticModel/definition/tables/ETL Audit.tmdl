@@ -1,81 +1,110 @@
 table 'ETL Audit'
+	lineageTag: cf4c5273-fa4f-4c11-9a48-d211f840a460
 
 	/// Start time of the last master package run.
 	measure 'Last ETL Run' = CALCULATE ( MAX ( 'ETL Audit'[start_time] ), 'ETL Audit'[package_name] = "Master" )
 		formatString: yyyy-mm-dd hh:nn
 		displayFolder: ETL
+		lineageTag: f3ce64c7-cc6d-4178-8997-237da041c2df
 
 	column audit_id
 		dataType: int64
 		formatString: 0
-		summarizeBy: none
+		lineageTag: f79caed2-811b-4c52-8c01-0d2033394587
+		summarizeBy: sum
 		sourceColumn: audit_id
+
+		annotation SummarizationSetBy = Automatic
 
 	column parent_id
 		dataType: int64
 		formatString: 0
-		summarizeBy: none
+		lineageTag: ebe9eca5-ebf2-4db5-94cd-034abebf96d1
+		summarizeBy: sum
 		sourceColumn: parent_id
+
+		annotation SummarizationSetBy = Automatic
 
 	column package_name
 		dataType: string
+		lineageTag: 5d5f0dd1-797e-4710-b8f0-619ef9fbbf19
 		summarizeBy: none
 		sourceColumn: package_name
 
 	column step_name
 		dataType: string
+		lineageTag: 9573ca6e-7d00-451f-ba46-0607dfd65824
 		summarizeBy: none
 		sourceColumn: step_name
 
 	column status
 		dataType: string
+		lineageTag: a2dccc91-8a4f-4813-a06b-2f4bcf8469b3
 		summarizeBy: none
 		sourceColumn: status
 
 	column rows_read
 		dataType: int64
 		formatString: 0
+		lineageTag: 5e870b64-901e-4271-b130-2bf2fb66ae79
 		summarizeBy: sum
 		sourceColumn: rows_read
 
 	column rows_inserted
 		dataType: int64
 		formatString: 0
+		lineageTag: 229ba650-0d04-4d4f-b069-8869777cd673
 		summarizeBy: sum
 		sourceColumn: rows_inserted
 
 	column rows_updated
 		dataType: int64
 		formatString: 0
+		lineageTag: 378d1058-23d1-471e-8cd9-547ffa279aff
 		summarizeBy: sum
 		sourceColumn: rows_updated
 
 	column rows_rejected
 		dataType: int64
 		formatString: 0
+		lineageTag: 7fd88185-823e-4cbb-9360-3188bfc15a69
 		summarizeBy: sum
 		sourceColumn: rows_rejected
 
 	column start_time
 		dataType: dateTime
 		formatString: yyyy-mm-dd hh:nn
+		lineageTag: e3364432-e1f0-4e98-be40-b17103bd129c
 		summarizeBy: none
 		sourceColumn: start_time
+
+		variation Variation
+			isDefault
+			relationship: e123ed03-bf7c-4be4-9013-e7aeb831ccc7
+			defaultHierarchy: LocalDateTable_28f49cd5-2d6e-4452-a305-43f3ec26ba59.'Date Hierarchy'
 
 	column end_time
 		dataType: dateTime
 		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 68360bfd-0f13-46c0-95bd-23d0ae147449
 		summarizeBy: none
 		sourceColumn: end_time
+
+		variation Variation
+			isDefault
+			relationship: 89c6a33c-68aa-4159-9fe8-867c5ba84209
+			defaultHierarchy: LocalDateTable_7aed22c4-1fad-4127-af61-54a50d47137f.'Date Hierarchy'
 
 	column duration_s
 		dataType: int64
 		formatString: 0
+		lineageTag: 0e5cc87e-8e65-4c35-9d13-59eb7851e04d
 		summarizeBy: sum
 		sourceColumn: duration_s
 
 	column message
 		dataType: string
+		lineageTag: 95715d87-c3a8-4b76-b371-6dc35f4761eb
 		summarizeBy: none
 		sourceColumn: message
 

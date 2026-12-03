@@ -132,10 +132,11 @@ class Page:
 
     # convenience wrappers --------------------------------------------------
     def card(self, x, y, w, h, measure: F, title: str, millions: bool = False):
-        objects = None
+        # the visual title already names the KPI: hide the card's own category label
+        objects = {"categoryLabels": [{"properties": {"show": lit(False)}}]}
         if millions:
-            objects = {"labels": [{"properties": {"labelDisplayUnits": lit(1000000),
-                                                  "labelPrecision": {"expr": {"Literal": {"Value": "2L"}}}}}]}
+            objects["labels"] = [{"properties": {"labelDisplayUnits": lit(1000000),
+                                                 "labelPrecision": {"expr": {"Literal": {"Value": "2L"}}}}}]
         return self.add("card", x, y, w, h, {"Values": [measure]}, title, objects=objects)
 
     def no_filter(self, source: dict, *targets: dict):
@@ -356,7 +357,9 @@ def build_pages() -> list[Page]:
 
     # 9 ------------------------------------------------------------- drill-through detail
     p = Page("p9", "Flight detail (drill-through)", "Right-click a carrier or an airport on page 1 → Drill through")
-    p.binding = {"name": "drill", "type": "Drillthrough", "parameters": []}
+    p.binding = {"name": "drill", "type": "Drillthrough", "parameters": [
+        {"name": "pCarrier", "boundFilter": "dtCarrier", "fieldExpr": carrier_label.expr},
+        {"name": "pAirport", "boundFilter": "dtAirport", "fieldExpr": origin_label.expr}]}
     p.filters += [{"name": "dtCarrier", "field": carrier_label.expr, "type": "Categorical", "howCreated": "Drillthrough"},
                   {"name": "dtAirport", "field": origin_label.expr, "type": "Categorical", "howCreated": "Drillthrough"}]
     p.card(10, 52, 620, 92, M(FL, "Selection Title"), "Selection")

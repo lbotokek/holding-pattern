@@ -1,10 +1,12 @@
 table Date
+	lineageTag: f060c9e1-fe1e-45eb-b9b3-93825a4dff9b
 	dataCategory: Time
 
 	column date_key
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 898c3a22-3b92-4aad-bdc1-5786a9ae6c24
 		summarizeBy: none
 		sourceColumn: date_key
 
@@ -12,69 +14,83 @@ table Date
 		dataType: dateTime
 		isKey
 		formatString: yyyy-mm-dd
+		lineageTag: 14b5bb18-d377-4b0b-8cf4-4a66451a80f5
 		summarizeBy: none
 		sourceColumn: full_date
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column year
 		dataType: int64
 		formatString: 0
+		lineageTag: 7361a7be-f8d7-4009-b0d3-2c7f65a95a04
 		summarizeBy: none
 		sourceColumn: year
 
 	column quarter
 		dataType: int64
 		formatString: 0
+		lineageTag: bc7d8a70-81a1-404b-9eb1-1ea1bbdb687b
 		summarizeBy: none
 		sourceColumn: quarter
 
 	column quarter_name
 		dataType: string
+		lineageTag: 4105c03f-4421-4f46-8d55-5d30167e9738
 		summarizeBy: none
 		sourceColumn: quarter_name
 
 	column month
 		dataType: int64
 		formatString: 0
+		lineageTag: 2c26fe7c-1be6-420d-ba6d-ea6ce82ce516
 		summarizeBy: none
 		sourceColumn: month
 
 	column month_name
 		dataType: string
+		lineageTag: 6313bd15-2c18-4aa3-992c-0a84d3255ab5
 		summarizeBy: none
 		sourceColumn: month_name
 		sortByColumn: month
 
 	column month_short
 		dataType: string
+		lineageTag: c59afa11-4dfb-4c7d-9626-b511fa50c797
 		summarizeBy: none
 		sourceColumn: month_short
 		sortByColumn: month
 
 	column year_month
 		dataType: string
+		lineageTag: fd457149-7f62-4b1c-b2b4-6af41ba0346a
 		summarizeBy: none
 		sourceColumn: year_month
 
 	column day_of_month
 		dataType: int64
 		formatString: 0
+		lineageTag: 3a675f4b-71c0-459a-87b6-18fc65778558
 		summarizeBy: none
 		sourceColumn: day_of_month
 
 	column day_of_week
 		dataType: int64
 		formatString: 0
+		lineageTag: 16b46181-564d-456b-a9af-6839d27a0a6c
 		summarizeBy: none
 		sourceColumn: day_of_week
 
 	column day_name
 		dataType: string
+		lineageTag: deee5f46-e6d8-4848-83bb-86b06b66ed4f
 		summarizeBy: none
 		sourceColumn: day_name
 		sortByColumn: day_of_week
 
 	column day_short
 		dataType: string
+		lineageTag: 2b869729-d8f9-4ca1-9715-e31e439e9331
 		summarizeBy: none
 		sourceColumn: day_short
 		sortByColumn: day_of_week
@@ -82,36 +98,45 @@ table Date
 	column week_of_year
 		dataType: int64
 		formatString: 0
+		lineageTag: a59b0f45-908b-4b99-aa24-1603a9a1737a
 		summarizeBy: none
 		sourceColumn: week_of_year
 
 	column day_type
 		dataType: string
+		lineageTag: fa3c4aea-95f6-4ee1-900d-69a5a8ed2a54
 		summarizeBy: none
 		sourceColumn: day_type
 
 	column holiday_flag
 		dataType: string
+		lineageTag: c7065f86-7bad-49c1-bb7f-6c3af45e7e85
 		summarizeBy: none
 		sourceColumn: holiday_flag
 
 	column holiday_name
 		dataType: string
+		lineageTag: 802e6a51-94cb-410b-a711-0ccbb171b4d8
 		summarizeBy: none
 		sourceColumn: holiday_name
 
 	hierarchy Calendar
+		lineageTag: 510db4e1-aea4-40c6-9897-6bb9d8809326
 
 		level Year
+			lineageTag: fffc2f79-3102-446c-9a6e-508a952320d6
 			column: year
 
 		level Quarter
+			lineageTag: 1fad9fe4-604f-49ed-ad02-b9822c5e9326
 			column: quarter_name
 
 		level Month
+			lineageTag: 5d7fc9e4-0911-466f-9089-ecd19fe32046
 			column: month_name
 
 		level Day
+			lineageTag: 2bf0be37-260f-47d0-b59b-c166a027f3cc
 			column: full_date
 
 	partition Date = m

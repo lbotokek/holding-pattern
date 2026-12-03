@@ -1,58 +1,74 @@
 table 'Departure Weather'
+	lineageTag: 27329b7e-a3dc-41d8-8a58-379d80c53a56
 
 	column dep_weather_key
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 2b5ebb34-b5bd-4aa8-a78e-71c77aa5923c
 		summarizeBy: none
 		sourceColumn: dep_weather_key
 
 	column dep_wx_airport
 		dataType: string
+		lineageTag: 4d1f0ef7-d52b-450a-b771-5b740cbd4812
 		summarizeBy: none
 		sourceColumn: dep_wx_airport
 
 	column dep_wx_hour_utc
 		dataType: dateTime
 		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 5bbe03d1-4e11-4dbc-a9ae-900e060538d2
 		summarizeBy: none
 		sourceColumn: dep_wx_hour_utc
 
+		variation Variation
+			isDefault
+			relationship: 7208ac5d-7ab1-4328-8487-194dce5e5504
+			defaultHierarchy: LocalDateTable_13a91ad6-7eff-4afb-b284-5c8b59b7688a.'Date Hierarchy'
+
 	column dep_temperature_c
 		dataType: double
+		lineageTag: 790416a5-a485-4ee2-9048-5ec39a12e259
 		summarizeBy: sum
 		sourceColumn: dep_temperature_c
 
 	column dep_wind_kt
 		dataType: int64
 		formatString: 0
+		lineageTag: 56d4843b-c68d-4e48-aae3-f2893934ab71
 		summarizeBy: sum
 		sourceColumn: dep_wind_kt
 
 	column dep_gust_kt
 		dataType: int64
 		formatString: 0
+		lineageTag: 8661360f-1157-4ce4-8d89-4960bfd5e177
 		summarizeBy: sum
 		sourceColumn: dep_gust_kt
 
 	column dep_visibility_mi
 		dataType: double
+		lineageTag: a2ca13aa-eb1b-442a-ae2e-589f79951738
 		summarizeBy: sum
 		sourceColumn: dep_visibility_mi
 
 	column dep_ceiling_ft
 		dataType: int64
 		formatString: 0
+		lineageTag: e2aa7c70-b7f6-4cc6-a641-38d6fde39023
 		summarizeBy: sum
 		sourceColumn: dep_ceiling_ft
 
 	column dep_precip_mm
 		dataType: double
+		lineageTag: f3ea1a4b-abbe-494b-a598-6b903f3b72c3
 		summarizeBy: sum
 		sourceColumn: dep_precip_mm
 
 	column dep_flight_category
 		dataType: string
+		lineageTag: 2f6b83cd-7a39-427b-a917-4a999a4e9d48
 		summarizeBy: none
 		sourceColumn: dep_flight_category
 		sortByColumn: dep_flight_category_order
@@ -61,16 +77,21 @@ table 'Departure Weather'
 		dataType: int64
 		isHidden
 		formatString: 0
-		summarizeBy: none
+		lineageTag: 71fdba7a-0b3a-4b6f-bf04-7cc7f621591d
+		summarizeBy: sum
 		sourceColumn: dep_flight_category_order
+
+		annotation SummarizationSetBy = Automatic
 
 	column dep_weather_condition
 		dataType: string
+		lineageTag: c002f672-4ec7-4308-b3cc-944f335ebc37
 		summarizeBy: none
 		sourceColumn: dep_weather_condition
 
 	column dep_wind_band
 		dataType: string
+		lineageTag: 541caa10-bb49-40b7-b415-4c6eb37a3803
 		summarizeBy: none
 		sourceColumn: dep_wind_band
 		sortByColumn: dep_wind_band_order
@@ -79,11 +100,15 @@ table 'Departure Weather'
 		dataType: int64
 		isHidden
 		formatString: 0
-		summarizeBy: none
+		lineageTag: 05d1d426-1f7e-42ba-b3cf-9fd3ee2d878b
+		summarizeBy: sum
 		sourceColumn: dep_wind_band_order
+
+		annotation SummarizationSetBy = Automatic
 
 	column dep_visibility_band
 		dataType: string
+		lineageTag: 6c57a8b8-60e3-4ba0-af1e-431380310d12
 		summarizeBy: none
 		sourceColumn: dep_visibility_band
 		sortByColumn: dep_visibility_band_order
@@ -92,11 +117,15 @@ table 'Departure Weather'
 		dataType: int64
 		isHidden
 		formatString: 0
-		summarizeBy: none
+		lineageTag: a9eff165-2ccd-4392-9f18-9ebff5ff97a0
+		summarizeBy: sum
 		sourceColumn: dep_visibility_band_order
+
+		annotation SummarizationSetBy = Automatic
 
 	column dep_ceiling_band
 		dataType: string
+		lineageTag: 102ab3ea-7a4b-48f2-8052-c13331121548
 		summarizeBy: none
 		sourceColumn: dep_ceiling_band
 		sortByColumn: dep_ceiling_band_order
@@ -105,21 +134,27 @@ table 'Departure Weather'
 		dataType: int64
 		isHidden
 		formatString: 0
-		summarizeBy: none
+		lineageTag: 8117484f-178c-4ec0-9bcf-ca972d301966
+		summarizeBy: sum
 		sourceColumn: dep_ceiling_band_order
+
+		annotation SummarizationSetBy = Automatic
 
 	column dep_temperature_band
 		dataType: string
+		lineageTag: f8101612-7935-42f3-95e4-cfbc974fdc18
 		summarizeBy: none
 		sourceColumn: dep_temperature_band
 
 	column dep_thunderstorm
 		dataType: string
+		lineageTag: 563741cd-3430-42aa-9d19-2b92ae8aa282
 		summarizeBy: none
 		sourceColumn: dep_thunderstorm
 
 	column dep_snow
 		dataType: string
+		lineageTag: b552a627-b4c3-4cfd-afdd-c2a06f12b461
 		summarizeBy: none
 		sourceColumn: dep_snow
 

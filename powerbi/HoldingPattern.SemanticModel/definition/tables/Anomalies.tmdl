@@ -1,24 +1,29 @@
 table Anomalies
+	lineageTag: c1d77e76-7436-4ffa-b722-3c61ca1a8708
 
 	/// Airport-days flagged as abnormal disruption days.
 	measure 'Anomalous Days' = CALCULATE ( COUNTROWS ( Anomalies ), Anomalies[is_anomaly] = 1 )
 		formatString: #,0
 		displayFolder: Anomalies
+		lineageTag: 1ee5dd8e-fadf-42ea-988e-2fbedb4682f3
 
 	/// Airport-days flagged Severe.
 	measure 'Severe Anomalous Days' = CALCULATE ( COUNTROWS ( Anomalies ), Anomalies[severity] = "Severe" )
 		formatString: #,0
 		displayFolder: Anomalies
+		lineageTag: 49b35d00-7970-4351-82b8-6e5dd3b39dfd
 
 	/// Highest robust z-score among delay rate, cancellation rate and average delay.
 	measure 'Max Robust Z' = MAXX ( Anomalies, MAX ( MAX ( Anomalies[robust_z_delay], Anomalies[robust_z_cancel] ), Anomalies[robust_z_avg_delay] ) )
 		formatString: 0.0
 		displayFolder: Anomalies
+		lineageTag: 9e503b40-26cf-40b6-a073-aba0df7739fc
 
 	column date_key
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 16cd3be8-23ee-4160-801a-dcb5845c6fe0
 		summarizeBy: none
 		sourceColumn: date_key
 
@@ -26,75 +31,89 @@ table Anomalies
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 6e65b7e0-6790-4e74-85fa-27b5c9c518d3
 		summarizeBy: none
 		sourceColumn: origin_airport_key
 
 	column iata_code
 		dataType: string
+		lineageTag: 8607e405-efda-4889-a5a4-1ebb5be899cb
 		summarizeBy: none
 		sourceColumn: iata_code
 
 	column departures
 		dataType: int64
 		formatString: 0
+		lineageTag: e53ff3ad-e7ff-4a4c-ab82-49d809713364
 		summarizeBy: sum
 		sourceColumn: departures
 
 	column dep_delay_rate
 		dataType: double
 		formatString: 0.0%
+		lineageTag: 7e02ca28-1fd9-425c-83fa-a31e47a2c6be
 		summarizeBy: average
 		sourceColumn: dep_delay_rate
 
 	column cancel_rate
 		dataType: double
 		formatString: 0.0%
+		lineageTag: 9769b13e-2e69-48b6-8dbf-4b4af2ceb4ce
 		summarizeBy: average
 		sourceColumn: cancel_rate
 
 	column avg_dep_delay_min
 		dataType: double
+		lineageTag: 446a19ea-ebb3-4c50-8a2d-350a33e8ffeb
 		summarizeBy: sum
 		sourceColumn: avg_dep_delay_min
 
 	column robust_z_delay
 		dataType: double
+		lineageTag: e9fe6c2d-bd9e-4909-b6a3-ebe2d99f19bd
 		summarizeBy: sum
 		sourceColumn: robust_z_delay
 
 	column robust_z_cancel
 		dataType: double
+		lineageTag: 06ceff53-2557-4643-9678-80c9f96b6171
 		summarizeBy: sum
 		sourceColumn: robust_z_cancel
 
 	column robust_z_avg_delay
 		dataType: double
+		lineageTag: fc20baf1-552f-4da1-b9f1-9ecad4061706
 		summarizeBy: sum
 		sourceColumn: robust_z_avg_delay
 
 	column iforest_score
 		dataType: double
+		lineageTag: 54c2fdc2-be3f-46dd-808a-071128011316
 		summarizeBy: sum
 		sourceColumn: iforest_score
 
 	column is_anomaly
 		dataType: int64
 		formatString: 0
+		lineageTag: 5c3e41f9-5d44-4341-b37c-16bc82f9fac4
 		summarizeBy: sum
 		sourceColumn: is_anomaly
 
 	column severity
 		dataType: string
+		lineageTag: ecafbf0e-5705-44af-b152-7247d9665bb4
 		summarizeBy: none
 		sourceColumn: severity
 
 	column anomaly_reason
 		dataType: string
+		lineageTag: 4eda75a0-3810-414e-a892-00a5a0c9431f
 		summarizeBy: none
 		sourceColumn: anomaly_reason
 
 	column main_weather
 		dataType: string
+		lineageTag: a052fb13-9f14-4257-a8fd-68cbda3eec00
 		summarizeBy: none
 		sourceColumn: main_weather
 

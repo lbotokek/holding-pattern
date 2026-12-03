@@ -46,3 +46,33 @@ relationship 'Anomalies_origin_airport_key__Origin Airport'
 	fromColumn: Anomalies.origin_airport_key
 	toColumn: 'Origin Airport'.origin_airport_key
 
+relationship 84755116-373f-453c-8711-d4dadc6cf841
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Flights.sched_dep_local
+	toColumn: LocalDateTable_983d3d1d-f29e-4748-948d-bc347b07b9ca.Date
+
+relationship d3ba486b-f11a-4946-8cbe-db01e770a756
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Flights.sched_dep_utc
+	toColumn: LocalDateTable_0f231f85-fa4f-40c9-828f-901ed585701f.Date
+
+relationship 7208ac5d-7ab1-4328-8487-194dce5e5504
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Departure Weather'.dep_wx_hour_utc
+	toColumn: LocalDateTable_13a91ad6-7eff-4afb-b284-5c8b59b7688a.Date
+
+relationship a0772968-fe8f-410c-a0bc-c2f9b6f70b6e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Daily Airport'.refreshed_at
+	toColumn: LocalDateTable_a6292097-8152-4262-92ac-d436effe19bb.Date
+
+relationship e123ed03-bf7c-4be4-9013-e7aeb831ccc7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'ETL Audit'.start_time
+	toColumn: LocalDateTable_28f49cd5-2d6e-4452-a305-43f3ec26ba59.Date
+
+relationship 89c6a33c-68aa-4159-9fe8-867c5ba84209
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'ETL Audit'.end_time
+	toColumn: LocalDateTable_7aed22c4-1fad-4127-af61-54a50d47137f.Date
+

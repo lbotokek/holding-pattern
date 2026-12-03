@@ -1,32 +1,39 @@
 table 'Model Metrics'
+	lineageTag: 39798199-e688-456f-8892-d1c8de7c4693
 
 	/// Value of a test-set metric (use with model_name and metric).
 	measure 'Metric Value' = MAX ( 'Model Metrics'[metric_value] )
 		formatString: 0.000
 		displayFolder: Model
+		lineageTag: bfb9a0d8-19b3-40c2-8846-6266bcbf99b9
 
 	/// ROC AUC of the LightGBM model on the held-out month.
 	measure 'AUC LightGBM' = CALCULATE ( MAX ( 'Model Metrics'[metric_value] ), 'Model Metrics'[model_name] = "LightGBM", 'Model Metrics'[metric] = "auc" )
 		formatString: 0.000
 		displayFolder: Model
+		lineageTag: c535bcb7-d7cc-4757-8754-25e0e7ff6a32
 
 	/// ROC AUC of the historical-rate baseline on the held-out month.
 	measure 'AUC Baseline' = CALCULATE ( MAX ( 'Model Metrics'[metric_value] ), 'Model Metrics'[model_name] = "Historical rate (route x hour)", 'Model Metrics'[metric] = "auc" )
 		formatString: 0.000
 		displayFolder: Model
+		lineageTag: 7e9aea36-82fd-4fd3-9657-52d1374b66ab
 
 	column model_name
 		dataType: string
+		lineageTag: 26b7da46-8b8a-4a8b-b9e3-209152036370
 		summarizeBy: none
 		sourceColumn: model_name
 
 	column metric
 		dataType: string
+		lineageTag: 8f83d4e4-e198-4b35-b374-0d7b40e24c89
 		summarizeBy: none
 		sourceColumn: metric
 
 	column metric_value
 		dataType: double
+		lineageTag: 3b0fd9e9-8957-4d02-8367-4ad33355c64d
 		summarizeBy: sum
 		sourceColumn: metric_value
 
