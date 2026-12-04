@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p3v06",
   "position": {
     "x": 640,
     "y": 160,
     "z": 6000,
-    "width": 632,
     "height": 290,
+    "width": 632,
     "tabOrder": 6000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Time.hour_label",
-              "nativeQueryRef": "hour_label"
+              "nativeQueryRef": "hour_label",
+              "active": true
             }
           ]
         },
@@ -69,7 +70,6 @@
         }
       }
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -91,6 +91,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

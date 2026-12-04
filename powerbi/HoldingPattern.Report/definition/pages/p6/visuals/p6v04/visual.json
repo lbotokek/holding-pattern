@@ -1,36 +1,18 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p6v04",
   "position": {
     "x": 638,
     "y": 390,
     "z": 4000,
-    "width": 634,
     "height": 322,
+    "width": 634,
     "tabOrder": 4000
   },
   "visual": {
     "visualType": "pivotTable",
     "query": {
       "queryState": {
-        "Rows": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Carrier"
-                    }
-                  },
-                  "Property": "carrier_label"
-                }
-              },
-              "queryRef": "Carrier.carrier_label",
-              "nativeQueryRef": "carrier_label"
-            }
-          ]
-        },
         "Columns": {
           "projections": [
             {
@@ -45,7 +27,27 @@
                 }
               },
               "queryRef": "Aircraft.age_group",
-              "nativeQueryRef": "age_group"
+              "nativeQueryRef": "age_group",
+              "active": true
+            }
+          ]
+        },
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Carrier"
+                    }
+                  },
+                  "Property": "carrier_label"
+                }
+              },
+              "queryRef": "Carrier.carrier_label",
+              "nativeQueryRef": "carrier_label",
+              "active": true
             }
           ]
         },
@@ -69,7 +71,6 @@
         }
       }
     },
-    "drillFilterOtherVisuals": true,
     "objects": {
       "values": [
         {
@@ -161,6 +162,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

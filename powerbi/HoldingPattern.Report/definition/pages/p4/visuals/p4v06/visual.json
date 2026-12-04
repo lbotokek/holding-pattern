@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p4v06",
   "position": {
     "x": 850,
     "y": 384,
     "z": 6000,
-    "width": 422,
     "height": 328,
+    "width": 422,
     "tabOrder": 6000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Daily Airport.iata_code",
-              "nativeQueryRef": "iata_code"
+              "nativeQueryRef": "iata_code",
+              "active": true
             },
             {
               "field": {
@@ -41,53 +42,26 @@
                 }
               },
               "queryRef": "Daily Airport.date_key",
-              "nativeQueryRef": "date_key"
+              "nativeQueryRef": "date_key",
+              "active": false
             }
           ]
         },
-        "X": {
+        "Series": {
           "projections": [
             {
               "field": {
-                "Aggregation": {
+                "Column": {
                   "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Daily Airport"
-                        }
-                      },
-                      "Property": "snow_hours"
+                    "SourceRef": {
+                      "Entity": "Daily Airport"
                     }
                   },
-                  "Function": 1
+                  "Property": "anomaly_severity"
                 }
               },
-              "queryRef": "Average(Daily Airport.snow_hours)",
-              "nativeQueryRef": "snow_hours"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Aggregation": {
-                  "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Daily Airport"
-                        }
-                      },
-                      "Property": "dep_delay_rate"
-                    }
-                  },
-                  "Function": 1
-                }
-              },
-              "queryRef": "Average(Daily Airport.dep_delay_rate)",
-              "nativeQueryRef": "dep_delay_rate"
+              "queryRef": "Daily Airport.anomaly_severity",
+              "nativeQueryRef": "anomaly_severity"
             }
           ]
         },
@@ -114,27 +88,55 @@
             }
           ]
         },
-        "Series": {
+        "X": {
           "projections": [
             {
               "field": {
-                "Column": {
+                "Aggregation": {
                   "Expression": {
-                    "SourceRef": {
-                      "Entity": "Daily Airport"
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Daily Airport"
+                        }
+                      },
+                      "Property": "snow_hours"
                     }
                   },
-                  "Property": "anomaly_severity"
+                  "Function": 1
                 }
               },
-              "queryRef": "Daily Airport.anomaly_severity",
-              "nativeQueryRef": "anomaly_severity"
+              "queryRef": "Average(Daily Airport.snow_hours)",
+              "nativeQueryRef": "snow_hours",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Daily Airport"
+                        }
+                      },
+                      "Property": "dep_delay_rate"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Average(Daily Airport.dep_delay_rate)",
+              "nativeQueryRef": "dep_delay_rate"
             }
           ]
         }
       }
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -156,6 +158,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

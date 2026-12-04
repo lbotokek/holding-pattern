@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p4v05",
   "position": {
     "x": 850,
     "y": 52,
     "z": 5000,
-    "width": 422,
     "height": 324,
+    "width": 422,
     "tabOrder": 5000
   },
   "visual": {
@@ -27,25 +27,8 @@
                 }
               },
               "queryRef": "Departure Weather.dep_weather_condition",
-              "nativeQueryRef": "dep_weather_condition"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Flights"
-                    }
-                  },
-                  "Property": "Delay Rate %"
-                }
-              },
-              "queryRef": "Flights.Delay Rate %",
-              "nativeQueryRef": "Delay Rate %"
+              "nativeQueryRef": "dep_weather_condition",
+              "active": true
             }
           ]
         },
@@ -80,6 +63,24 @@
               "nativeQueryRef": "Cancellation Rate %"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Flights"
+                    }
+                  },
+                  "Property": "Delay Rate %"
+                }
+              },
+              "queryRef": "Flights.Delay Rate %",
+              "nativeQueryRef": "Delay Rate %"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -101,7 +102,6 @@
         "isDefaultSort": true
       }
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -123,6 +123,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

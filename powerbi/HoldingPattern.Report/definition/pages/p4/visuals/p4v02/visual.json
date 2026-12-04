@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p4v02",
   "position": {
     "x": 430,
     "y": 52,
     "z": 2000,
-    "width": 412,
     "height": 324,
+    "width": 412,
     "tabOrder": 2000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Departure Weather.dep_wind_band",
-              "nativeQueryRef": "dep_wind_band"
+              "nativeQueryRef": "dep_wind_band",
+              "active": true
             }
           ]
         },
@@ -65,7 +66,6 @@
         }
       }
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -87,6 +87,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

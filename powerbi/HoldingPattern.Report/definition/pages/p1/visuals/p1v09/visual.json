@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p1v09",
   "position": {
     "x": 10,
     "y": 156,
     "z": 9000,
-    "width": 600,
     "height": 556,
+    "width": 600,
     "tabOrder": 9000
   },
   "visual": {
@@ -32,7 +32,8 @@
                 }
               },
               "queryRef": "Date.Calendar.Month",
-              "nativeQueryRef": "Month"
+              "nativeQueryRef": "Month",
+              "active": true
             },
             {
               "field": {
@@ -51,7 +52,8 @@
                 }
               },
               "queryRef": "Date.Calendar.Day",
-              "nativeQueryRef": "Day"
+              "nativeQueryRef": "Day",
+              "active": false
             }
           ]
         },
@@ -93,7 +95,6 @@
         }
       }
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -115,6 +116,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

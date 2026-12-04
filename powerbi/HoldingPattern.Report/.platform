@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "HoldingPattern"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "bee10a8d-cf22-4b5a-8964-11ebc27a1611"
+  }
+}

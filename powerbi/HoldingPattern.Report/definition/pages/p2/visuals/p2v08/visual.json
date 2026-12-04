@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p2v08",
   "position": {
     "x": 418,
     "y": 52,
     "z": 8000,
-    "width": 854,
     "height": 330,
+    "width": 854,
     "tabOrder": 8000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Origin Airport.origin_code",
-              "nativeQueryRef": "origin_code"
+              "nativeQueryRef": "origin_code",
+              "active": true
             }
           ]
         },
@@ -160,7 +161,6 @@
         "isDefaultSort": true
       }
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -182,7 +182,8 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   },
   "filterConfig": {
     "filters": [

@@ -1,18 +1,37 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p3v03",
   "position": {
     "x": 10,
     "y": 52,
     "z": 3000,
-    "width": 620,
     "height": 660,
+    "width": 620,
     "tabOrder": 3000
   },
   "visual": {
     "visualType": "pivotTable",
     "query": {
       "queryState": {
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Date"
+                    }
+                  },
+                  "Property": "day_short"
+                }
+              },
+              "queryRef": "Date.day_short",
+              "nativeQueryRef": "day_short",
+              "active": true
+            }
+          ]
+        },
         "Rows": {
           "projections": [
             {
@@ -28,25 +47,8 @@
               },
               "queryRef": "Time.hour_label",
               "nativeQueryRef": "hour_label",
+              "active": true,
               "displayName": "Departure hour"
-            }
-          ]
-        },
-        "Columns": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Date"
-                    }
-                  },
-                  "Property": "day_short"
-                }
-              },
-              "queryRef": "Date.day_short",
-              "nativeQueryRef": "day_short"
             }
           ]
         },
@@ -70,7 +72,6 @@
         }
       }
     },
-    "drillFilterOtherVisuals": true,
     "objects": {
       "values": [
         {
@@ -182,7 +183,8 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   },
   "filterConfig": {
     "filters": [

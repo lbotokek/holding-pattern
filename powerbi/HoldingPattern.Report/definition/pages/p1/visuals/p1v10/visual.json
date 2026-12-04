@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p1v10",
   "position": {
     "x": 618,
     "y": 156,
     "z": 10000,
-    "width": 300,
     "height": 556,
+    "width": 300,
     "tabOrder": 10000
   },
   "visual": {
@@ -27,25 +27,8 @@
                 }
               },
               "queryRef": "Carrier.carrier_label",
-              "nativeQueryRef": "carrier_label"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Flights"
-                    }
-                  },
-                  "Property": "On-time %"
-                }
-              },
-              "queryRef": "Flights.On-time %",
-              "nativeQueryRef": "On-time %"
+              "nativeQueryRef": "carrier_label",
+              "active": true
             }
           ]
         },
@@ -94,6 +77,24 @@
               "nativeQueryRef": "Carrier Rank (On-time)"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Flights"
+                    }
+                  },
+                  "Property": "On-time %"
+                }
+              },
+              "queryRef": "Flights.On-time %",
+              "nativeQueryRef": "On-time %"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -115,7 +116,6 @@
         "isDefaultSort": true
       }
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -137,6 +137,81 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "109f968b523fe910401e",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Carrier"
+              }
+            },
+            "Property": "carrier_label"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "705cf76348a1c3ae2489",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Flights"
+              }
+            },
+            "Property": "On-time %"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "81341bab42a250ed2ea8",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Flights"
+              }
+            },
+            "Property": "Flights"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "1a3f4dd1ee184f9183f1",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Flights"
+              }
+            },
+            "Property": "Cancellation Rate %"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "850d6dadb38e97947bfb",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Flights"
+              }
+            },
+            "Property": "Carrier Rank (On-time)"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }

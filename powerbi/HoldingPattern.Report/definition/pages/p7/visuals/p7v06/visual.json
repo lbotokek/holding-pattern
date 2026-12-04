@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p7v06",
   "position": {
     "x": 438,
     "y": 160,
     "z": 6000,
-    "width": 412,
     "height": 272,
+    "width": 412,
     "tabOrder": 6000
   },
   "visual": {
@@ -28,25 +28,8 @@
               },
               "queryRef": "Calibration.mean_predicted",
               "nativeQueryRef": "mean_predicted",
+              "active": true,
               "displayName": "Mean predicted probability"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Calibration"
-                    }
-                  },
-                  "Property": "Observed Rate"
-                }
-              },
-              "queryRef": "Calibration.Observed Rate",
-              "nativeQueryRef": "Observed Rate"
             }
           ]
         },
@@ -67,10 +50,27 @@
               "nativeQueryRef": "model_name"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Calibration"
+                    }
+                  },
+                  "Property": "Observed Rate"
+                }
+              },
+              "queryRef": "Calibration.Observed Rate",
+              "nativeQueryRef": "Observed Rate"
+            }
+          ]
         }
       }
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -92,6 +92,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p8v03",
   "position": {
     "x": 526,
     "y": 52,
     "z": 3000,
-    "width": 250,
     "height": 100,
+    "width": 250,
     "tabOrder": 3000
   },
   "visual": {
@@ -27,13 +27,13 @@
                 }
               },
               "queryRef": "Origin Airport.origin_label",
-              "nativeQueryRef": "origin_label"
+              "nativeQueryRef": "origin_label",
+              "active": true
             }
           ]
         }
       }
     },
-    "drillFilterOtherVisuals": true,
     "objects": {
       "data": [
         {
@@ -117,6 +117,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

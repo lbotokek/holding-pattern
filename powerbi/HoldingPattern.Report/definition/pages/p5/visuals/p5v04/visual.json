@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p5v04",
   "position": {
     "x": 878,
     "y": 390,
     "z": 4000,
-    "width": 394,
     "height": 322,
+    "width": 394,
     "tabOrder": 4000
   },
   "visual": {
@@ -28,6 +28,7 @@
               },
               "queryRef": "Flights.leg_of_day",
               "nativeQueryRef": "leg_of_day",
+              "active": true,
               "displayName": "Leg"
             }
           ]
@@ -58,7 +59,6 @@
         }
       }
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -80,7 +80,8 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   },
   "filterConfig": {
     "filters": [

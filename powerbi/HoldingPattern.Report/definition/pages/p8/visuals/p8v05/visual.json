@@ -1,18 +1,37 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p8v05",
   "position": {
     "x": 10,
     "y": 160,
     "z": 5000,
-    "width": 766,
     "height": 552,
+    "width": 766,
     "tabOrder": 5000
   },
   "visual": {
     "visualType": "pivotTable",
     "query": {
       "queryState": {
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Date"
+                    }
+                  },
+                  "Property": "full_date"
+                }
+              },
+              "queryRef": "Date.full_date",
+              "nativeQueryRef": "full_date",
+              "active": true
+            }
+          ]
+        },
         "Rows": {
           "projections": [
             {
@@ -28,25 +47,8 @@
               },
               "queryRef": "Anomalies.iata_code",
               "nativeQueryRef": "iata_code",
+              "active": true,
               "displayName": "Hub"
-            }
-          ]
-        },
-        "Columns": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Date"
-                    }
-                  },
-                  "Property": "full_date"
-                }
-              },
-              "queryRef": "Date.full_date",
-              "nativeQueryRef": "full_date"
             }
           ]
         },
@@ -70,7 +72,6 @@
         }
       }
     },
-    "drillFilterOtherVisuals": true,
     "objects": {
       "values": [
         {
@@ -162,6 +163,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

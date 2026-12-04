@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p7v07",
   "position": {
     "x": 858,
     "y": 160,
     "z": 7000,
-    "width": 414,
     "height": 272,
+    "width": 414,
     "tabOrder": 7000
   },
   "visual": {
@@ -27,25 +27,8 @@
                 }
               },
               "queryRef": "Feature Importance.feature",
-              "nativeQueryRef": "feature"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Feature Importance"
-                    }
-                  },
-                  "Property": "Importance %"
-                }
-              },
-              "queryRef": "Feature Importance.Importance %",
-              "nativeQueryRef": "Importance %"
+              "nativeQueryRef": "feature",
+              "active": true
             }
           ]
         },
@@ -64,6 +47,24 @@
               },
               "queryRef": "Feature Importance.feature_group",
               "nativeQueryRef": "feature_group"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Feature Importance"
+                    }
+                  },
+                  "Property": "Importance %"
+                }
+              },
+              "queryRef": "Feature Importance.Importance %",
+              "nativeQueryRef": "Importance %"
             }
           ]
         }
@@ -87,7 +88,6 @@
         "isDefaultSort": true
       }
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -109,6 +109,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

@@ -1,6 +1,10 @@
 expression SqlServer = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: 67ebf1d2-f8c7-4470-905a-923acbb00303
 
+	annotation PBI_ResultType = Text
+
 expression SqlDatabase = "mart" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: 7e0c775d-08ac-4108-b42f-08346b7b9517
+
+	annotation PBI_ResultType = Text
 
