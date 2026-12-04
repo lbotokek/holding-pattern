@@ -4,16 +4,16 @@
   "train_rows": 555125,
   "validation_rows": 118324,
   "test_rows": 378291,
-  "best_iteration": 269,
+  "best_iteration": 239,
   "results": {
     "LightGBM": {
-      "auc": 0.7364124617149271,
-      "f1": 0.476292209408446,
-      "precision": 0.42372240213309714,
-      "recall": 0.5437539219284641,
-      "brier": 0.1479363202118263,
-      "log_loss": 0.46390753709559807,
-      "threshold": 0.22000000000000003,
+      "auc": 0.7359032754888877,
+      "f1": 0.47216536049733454,
+      "precision": 0.43412192360407603,
+      "recall": 0.5175169604906407,
+      "brier": 0.1480336394337142,
+      "log_loss": 0.4641487107972571,
+      "threshold": 0.22999999999999998,
       "positive_rate": 0.22326991654572803,
       "n": 378291
     },
@@ -29,12 +29,12 @@
       "n": 378291
     },
     "Logistic regression": {
-      "auc": 0.6604744880269843,
-      "f1": 0.41946965128763253,
-      "precision": 0.30420615323900996,
-      "recall": 0.6753649613431051,
-      "brier": 0.16357239056452244,
-      "log_loss": 0.5034588953695172,
+      "auc": 0.6605285438558988,
+      "f1": 0.41949232008178183,
+      "precision": 0.3042372067718501,
+      "recall": 0.6753294419909781,
+      "brier": 0.1635062777301584,
+      "log_loss": 0.5031285444250377,
       "threshold": 0.19,
       "positive_rate": 0.22326991654572803,
       "n": 378291
@@ -42,141 +42,141 @@
   },
   "top_features": [
     {
-      "feature": "dest",
-      "feature_group": "Route",
-      "importance_pct": 16.64779214488816
-    },
-    {
       "feature": "sched_turn_min",
       "feature_group": "Aircraft",
-      "importance_pct": 16.21453390011169
+      "importance_pct": 16.574338507121073
+    },
+    {
+      "feature": "dest",
+      "feature_group": "Route",
+      "importance_pct": 16.481337637301078
     },
     {
       "feature": "origin",
       "feature_group": "Route",
-      "importance_pct": 9.419667868253496
+      "importance_pct": 9.359089222659202
     },
     {
       "feature": "dep_temp_c",
       "feature_group": "Weather",
-      "importance_pct": 8.28814263474085
+      "importance_pct": 8.364238732228992
     },
     {
       "feature": "dep_snow",
       "feature_group": "Weather",
-      "importance_pct": 6.8398050216882815
+      "importance_pct": 6.97356924227726
     },
     {
       "feature": "carrier_code",
       "feature_group": "Carrier",
-      "importance_pct": 4.904004718334666
+      "importance_pct": 4.917700215631097
     },
     {
       "feature": "dep_hour",
       "feature_group": "Schedule",
-      "importance_pct": 4.071909007677837
+      "importance_pct": 4.185510410234924
     },
     {
       "feature": "origin_day_departures",
       "feature_group": "Network load",
-      "importance_pct": 3.9469420257042995
+      "importance_pct": 3.7343853758062755
     },
     {
       "feature": "dep_ceiling_ft",
       "feature_group": "Weather",
-      "importance_pct": 3.3273851064451283
+      "importance_pct": 3.3654501201701628
     },
     {
       "feature": "day_of_week",
       "feature_group": "Schedule",
-      "importance_pct": 3.3090757259313763
+      "importance_pct": 3.2675705570212066
     },
     {
       "feature": "dep_visibility_mi",
       "feature_group": "Weather",
-      "importance_pct": 2.6255306275172536
+      "importance_pct": 2.6529510960025227
     },
     {
       "feature": "dep_precip_mm",
       "feature_group": "Weather",
-      "importance_pct": 2.267016255193763
+      "importance_pct": 2.3379100170788396
     },
     {
       "feature": "arr_hour",
       "feature_group": "Schedule",
-      "importance_pct": 2.1911383963048703
+      "importance_pct": 2.1409453780849192
     },
     {
       "feature": "dep_gust_kt",
       "feature_group": "Weather",
-      "importance_pct": 1.9032339425419884
+      "importance_pct": 1.9394911931629233
     },
     {
       "feature": "dep_wind_kt",
       "feature_group": "Weather",
-      "importance_pct": 1.8192384942140853
+      "importance_pct": 1.7714157973515332
     }
   ],
   "calibration": {
     "LightGBM": [
       {
         "bin": 0,
-        "mean_predicted": 0.04265368257945928,
-        "observed_rate": 0.05413692836373249,
+        "mean_predicted": 0.043706343471695275,
+        "observed_rate": 0.05556436690457309,
         "n_flights": 37830
       },
       {
         "bin": 1,
-        "mean_predicted": 0.06488324906359375,
-        "observed_rate": 0.0868381400512834,
+        "mean_predicted": 0.06600638716437446,
+        "observed_rate": 0.08694387903460309,
         "n_flights": 37829
       },
       {
         "bin": 2,
-        "mean_predicted": 0.08359603935723396,
-        "observed_rate": 0.11118454096063866,
+        "mean_predicted": 0.08460554355513633,
+        "observed_rate": 0.11226836553966534,
         "n_flights": 37829
       },
       {
         "bin": 3,
-        "mean_predicted": 0.10323045902922882,
-        "observed_rate": 0.1364561579740411,
+        "mean_predicted": 0.10415949117136215,
+        "observed_rate": 0.13286103254117212,
         "n_flights": 37829
       },
       {
         "bin": 4,
-        "mean_predicted": 0.1259899006218198,
-        "observed_rate": 0.16331385973723864,
+        "mean_predicted": 0.1266671493693886,
+        "observed_rate": 0.1641333368579661,
         "n_flights": 37829
       },
       {
         "bin": 5,
-        "mean_predicted": 0.15391269712627817,
-        "observed_rate": 0.19532633693727036,
+        "mean_predicted": 0.1540440582015847,
+        "observed_rate": 0.19633085727880725,
         "n_flights": 37829
       },
       {
         "bin": 6,
-        "mean_predicted": 0.1906066894742886,
-        "observed_rate": 0.23590367178619578,
+        "mean_predicted": 0.1900105173799281,
+        "observed_rate": 0.23672314890692325,
         "n_flights": 37829
       },
       {
         "bin": 7,
-        "mean_predicted": 0.24191557017763496,
-        "observed_rate": 0.2903328134499987,
+        "mean_predicted": 0.2406701974178269,
+        "observed_rate": 0.28723994818789816,
         "n_flights": 37829
       },
       {
         "bin": 8,
-        "mean_predicted": 0.32695937496454763,
-        "observed_rate": 0.3598297602368553,
+        "mean_predicted": 0.32367845964886693,
+        "observed_rate": 0.36360992889053373,
         "n_flights": 37829
       },
       {
         "bin": 9,
-        "mean_predicted": 0.583770766735278,
-        "observed_rate": 0.5993814269475799,
+        "mean_predicted": 0.5782578201020293,
+        "observed_rate": 0.5970287345687171,
         "n_flights": 37829
       }
     ],
@@ -243,5 +243,5 @@
       }
     ]
   },
-  "runtime_s": 400.0
+  "runtime_s": 352.8
 }

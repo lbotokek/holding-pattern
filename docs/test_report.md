@@ -1,8 +1,8 @@
 # Test report
 
-Generated 2026-12-02 10:37 by `python python\run_tests.py` (SQL checks in `tests/etl_tests.sql`).
+Generated 2026-12-04 14:19 by `python python\run_tests.py` (SQL checks in `tests/etl_tests.sql`).
 
-**26 PASS, 1 WARN, 0 FAIL** - stage flights 1,658,259, fact flights 1,658,254, weather hours 66,948, error rows logged 15.
+**26 PASS, 1 WARN, 0 FAIL** - stage flights 1,658,259, fact flights 1,658,254, weather hours 66,948, error rows logged 21.
 
 | ID | Category | Check | Status | Observed | Expected | Note |
 |---|---|---|---|---|---|---|
@@ -27,7 +27,7 @@ Generated 2026-12-02 10:37 by `python python\run_tests.py` (SQL checks in `tests
 | T2 | Impossible times | UTC duration differs from scheduled elapsed time by > 5 min | **PASS** | 76 (0.0046%) | < 0.01% | remaining cases are inconsistent BTS schedule records |
 | T3 | Impossible times | air time longer than actual elapsed time | **PASS** | 0 | 0 |  |
 | T4 | Impossible times | negative taxi time or air time | **PASS** | 0 | 0 |  |
-| T5 | Impossible times | next leg scheduled before the previous leg of the same tail arrives | **WARN** | 26686 (1.61%) | < 3% (WARN) | real aircraft swaps: BTS reports the tail that actually flew, the schedule was planned for another aircraft |
+| T5 | Impossible times | next leg scheduled before the previous leg of the same tail arrives | **WARN** | 26687 (1.61%) | < 3% (WARN) | real aircraft swaps: BTS reports the tail that actually flew, the schedule was planned for another aircraft |
 | V1 | Consistency | delayed flag consistent with arrival delay >= 15 min | **PASS** | 0 | 0 |  |
 | V2 | Consistency | cancelled flights carry no arrival delay | **PASS** | 0 | 0 |  |
 | V3 | Consistency | cause minutes add up to the arrival delay (delayed flights) | **PASS** | 100.00% | >= 99% | BTS rule |
@@ -40,6 +40,6 @@ Test month: 3 (378,291 operated hub departures); training 555,125 + validation 1
 
 | Model | AUC | F1 | Precision | Recall | Brier |
 |---|---|---|---|---|---|
-| LightGBM | 0.736 | 0.476 | 0.424 | 0.544 | 0.1479 |
+| LightGBM | 0.736 | 0.472 | 0.434 | 0.518 | 0.1480 |
 | Historical rate (route x hour) | 0.636 | 0.393 | 0.311 | 0.533 | 0.1664 |
-| Logistic regression | 0.660 | 0.419 | 0.304 | 0.675 | 0.1636 |
+| Logistic regression | 0.661 | 0.419 | 0.304 | 0.675 | 0.1635 |

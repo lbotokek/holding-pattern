@@ -106,17 +106,17 @@ last 10 days for early stopping and threshold choice), **March 2024 held out as 
 
 | Model (test month) | AUC | F1 | Brier |
 |:------------------------------------------------------|:------|:------|:------|
-| **LightGBM** (35 features; precision 0.42, recall 0.54) | **0.736** | **0.476** | **0.148** |
+| **LightGBM** (35 features; precision 0.43, recall 0.52) | **0.736** | **0.472** | **0.148** |
 | Historical delay rate by route × departure hour (baseline) | 0.636 | 0.393 | 0.166 |
-| Logistic regression (11 features) | 0.660 | 0.419 | 0.164 |
+| Logistic regression (11 features) | 0.661 | 0.419 | 0.164 |
 
 ![](img/p7_prediction.png){width=49%} ![](img/p8_anomalies.png){width=49%}
 
 The model ranks flights clearly better than both baselines (AUC +0.10 over the historical rate) on
-378,291 unseen March flights. Its main drivers are the route (destination 16.6 %, origin 9.4 % of the total
-gain), the aircraft's **scheduled turn time** (16.2 % – the propagation risk of Q5), weather at the origin
-(temperature 8.3 %, snow 6.8 %), the carrier and the departure hour. Flights flagged *Very high* risk are
-delayed in **79 %** of cases, *High* 49 %, *Medium* 32 %, *Low* 14 %. Calibration is good, slightly
+378,291 unseen March flights. Its main drivers are the aircraft's **scheduled turn time** (16.6 % of the
+total gain – the propagation risk of Q5), the route (destination 16.5 %, origin 9.4 %), weather at the origin
+(temperature 8.4 %, snow 7.0 %), the carrier and the departure hour. Flights flagged *Very high* risk are
+delayed in **80 %** of cases, *High* 49 %, *Medium* 32 %, *Low* 14 %. Calibration is good, slightly
 under-estimating because March was more delayed than the February validation period. Calendar features
 (day of month, distance to holidays) were removed: with two training months they only memorised the
 dates of the January storms. For every high-risk test flight the report shows its **top risk factor**
