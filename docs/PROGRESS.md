@@ -32,7 +32,15 @@ Deadline: **Sun 6 Dec 2026, 23:59** (Moodle: PDF ≤ 5 pages + GitHub/ZIP). Then
       refreshed and checked page by page in Power BI Desktop (incl. drill-through JetBlue → Flight detail);
       screenshots in `docs/img/p*.png`, embedded in the PDF (still 5 pages).
 
+- [x] (4 Dec) Demo video pipeline in `video/` (git-ignored, see CLAUDE.md "Video"): forced ETL + ML retrain
+      filmed for real (F1 0.476 → 0.472, very-high band 79 → 80 %; PDF, screenshots and ZIP updated), Power BI
+      slicer titles fixed, `base.mp4` (4:07, 30 cues), teleprompter tested, SAPI preview
+      `apercu_voix_synthese.mp4` = 4:29 (not to submit). DB backup before the forced run: `C:\hp_backup\*.bak`.
+
 ## Remaining
+- [ ] Record the narration with `video/prompteur.html` (see `video/LISEZMOI.md`), then
+      `python _tools\assemble.py voice.webm timing.json final.mp4`, upload to YouTube (unlisted).
+- [ ] Add the YouTube link to README + documentation.md, rebuild PDF (≤ 5 pages) and ZIP.
 - [x] Scope decided (2 Dec): **stay on Jan–Mar 2024 for the submission** (5.9 GB free disk, 8 GB RAM).
       Full year remains possible by editing `months` in config.yaml (documented, not delivered).
 
