@@ -28,3 +28,6 @@ powerbi/**/.pbi/cache.abf
 docs/course/
 PROMPT.md
 powerbi/**/.pbi/unappliedChanges.json
+
+# Demo video (recordings, renders, tools): never committed
+video/
