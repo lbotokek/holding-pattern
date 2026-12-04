@@ -146,9 +146,16 @@ class Page:
 
     def slicer(self, x, y, w, h, field: F, title: str, dropdown=True, preselect: list | None = None):
         objects = {"data": [{"properties": {"mode": lit("Dropdown" if dropdown else "Basic")}}]}
+        if dropdown:  # the visual title names the slicer: the field-name header would hide the dropdown box
+            objects["header"] = [{"properties": {"show": lit(False)}}]
         if preselect:
             objects["general"] = [{"properties": {"filter": {"filter": where_in(field, preselect)}}}]
-        return self.add("slicer", x, y, w, h, {"Values": [field]}, title, objects=objects)
+        if not dropdown:
+            return self.add("slicer", x, y, w, h, {"Values": [field]}, title, objects=objects)
+        # compact top-bar dropdown: small title, no padding, so the dropdown box fits in 50 px
+        container = {"title": [{"properties": {"show": lit(True), "text": lit(title), "fontSize": lit(9)}}],
+                     "padding": [{"properties": {"top": lit(0), "bottom": lit(0), "left": lit(4), "right": lit(4)}}]}
+        return self.add("slicer", x, y, w, h, {"Values": [field]}, None, objects=objects, container=container)
 
 
 def gradient(field: F, low=GREEN, mid=YELLOW, high=RED) -> list:
@@ -185,9 +192,9 @@ def build_pages() -> list[Page]:
     # 1 ------------------------------------------------------------- KPI overview (Q1)
     p = Page("p1", "1 · KPI overview – who is punctual?",
              "Jan–Mar 2024 · 1.66 M US flights · on-time = arrival delay < 15 min (operated flights)")
-    p.slicer(860, 4, 135, 40, year_month, "Month")
-    p.slicer(1000, 4, 135, 40, carrier_group, "Carrier type")
-    p.slicer(1140, 4, 135, 40, origin_class, "Airports")
+    p.slicer(860, 1, 135, 50, year_month, "Month")
+    p.slicer(1000, 1, 135, 50, carrier_group, "Carrier type")
+    p.slicer(1140, 1, 135, 50, origin_class, "Airports")
     for i, (m, t) in enumerate([(flights, "Scheduled flights"), (ontime, "On-time arrival"),
                                 (avg_arr, "Avg arrival delay (min)"), (cxl, "Cancellation rate"),
                                 (M(FL, "Avg Delay When Delayed (min)"), "Avg delay of late flights")]):
@@ -205,8 +212,8 @@ def build_pages() -> list[Page]:
 
     # 2 ------------------------------------------------------------- delay causes (Q2)
     p = Page("p2", "2 · What causes delays?", "Delay minutes attributed by the airlines to 5 causes (BTS)")
-    p.slicer(1000, 4, 135, 40, year_month, "Month")
-    p.slicer(1140, 4, 135, 40, carrier_group, "Carrier type")
+    p.slicer(1000, 1, 135, 50, year_month, "Month")
+    p.slicer(1140, 1, 135, 50, carrier_group, "Carrier type")
     p.add("donutChart", 10, 52, 400, 330, {"Y": causes}, "Share of delay minutes by cause")
     for i, (m, t) in enumerate([(M(FL, "Late Aircraft Delay %"), "Late aircraft (propagated)"),
                                 (M(FL, "Carrier Delay %"), "Carrier"), (M(FL, "NAS Delay %"), "Air traffic system (NAS)"),
@@ -223,8 +230,8 @@ def build_pages() -> list[Page]:
 
     # 3 ------------------------------------------------------------- best time (Q3)
     p = Page("p3", "3 · When is the best time to fly?", "Delay rate by scheduled departure hour and weekday")
-    p.slicer(860, 4, 205, 40, origin_label, "Departure airport")
-    p.slicer(1070, 4, 205, 40, carrier_label, "Airline")
+    p.slicer(860, 1, 205, 50, origin_label, "Departure airport")
+    p.slicer(1070, 1, 205, 50, carrier_label, "Airline")
     p.add("pivotTable", 10, 52, 620, 660, {"Rows": [C("Time", "hour_label").as_("Departure hour")],
           "Columns": [C("Date", "day_short")], "Values": [delay_rate]},
           "Delay rate – departure hour × weekday heatmap (05:00–23:59)",
