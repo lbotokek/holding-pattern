@@ -23,7 +23,7 @@ registry** (tail number → manufacturer, model, seats, year built).
 The delivered version covers **January–March 2024: 1,658,259 flights, 69,761 weather observations,
 5,780 aircraft** (the full year is one configuration change, see *ETL jobs*). The whole chain is built from
 existing tools – SQL Server, SSIS, Python, Power BI – and is fully reproducible from scripts
-(repository: `README.md`, order of execution).
+(repository: `README.md`, order of execution). **Demo video (4 min):** <https://youtu.be/cRPV28JtFpE>.
 
 The system answers six analytical questions (approved specification), each with its own visualization:
 **Q1** which airlines and airports are the most punctual and how it changes over time; **Q2** what causes

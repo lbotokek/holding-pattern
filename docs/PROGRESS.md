@@ -40,8 +40,8 @@ Deadline: **Sun 6 Dec 2026, 23:59** (Moodle: PDF ≤ 5 pages + GitHub/ZIP). Then
 ## Remaining
 - [x] (5 Dec) Narration recorded on the Mac (take in `video/take1/`; the next line read ahead in each slot is
       cut with `take1/cuts.json`), `video/final.mp4` assembled: 4:24, 1080p30, -16.3 LUFS.
-- [ ] Watch final.mp4, upload to YouTube (unlisted).
-- [ ] Add the YouTube link to README + documentation.md, rebuild PDF (≤ 5 pages) and ZIP.
+- [x] Video watched and approved, on YouTube (unlisted): https://youtu.be/cRPV28JtFpE
+- [x] YouTube link in README + documentation.md; PDF rebuilt (5 pages) and ZIP rebuilt.
 - [x] Scope decided (2 Dec): **stay on Jan–Mar 2024 for the submission** (5.9 GB free disk, 8 GB RAM).
       Full year remains possible by editing `months` in config.yaml (documented, not delivered).
 

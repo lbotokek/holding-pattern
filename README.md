@@ -7,6 +7,8 @@ delay risk of each flight (LightGBM) and detects abnormal disruption days per ai
 
 Course: Business Intelligence (BMEVIAUMA24), BME, 2026/27 fall – optional homework.
 
+**Demo video (4 min 24 s):** <https://youtu.be/cRPV28JtFpE> – ETL run, ML training, tests and the Power BI report.
+
 ```
  Sources (4)              ETL (SSIS + T-SQL)                 Storage (SQL Server 2022)          Presentation
  ─────────────            ───────────────────                ─────────────────────────          ────────────
