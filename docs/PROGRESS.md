@@ -54,9 +54,9 @@ Deadline: **Sun 6 Dec 2026, 23:59** (Moodle: PDF ≤ 5 pages + GitHub/ZIP). Then
 2. **Power BI**: nothing to build. Before the demo, open `powerbi\HoldingPattern.pbip` (data is cached
    in the project; *Refresh now* only if visuals show *(Blank)*). Keep the mouse off the VM window when
    Claude drives the screen through Remote Desktop (it moves the cursor back).
-3. **GitHub** (optional): create an empty private/public repo, then
-   `git remote add origin <url>; git push -u origin main` (git author email is set to your Gmail; change with
-   `git config user.email ...` if you prefer your university address).
+3. **GitHub**: public repo https://github.com/lbotokek/holding-pattern (gh CLI logged in as lbotokek;
+   commit author = GitHub noreply address, history rewritten on 5 Dec; local branch `backup-before-noreply`
+   keeps the old history and is never pushed).
 4. **Moodle**: upload `docs\documentation.pdf` + `dist\HoldingPattern_submission.zip` (or the GitHub link).
 
 ## Known limitations / decisions
